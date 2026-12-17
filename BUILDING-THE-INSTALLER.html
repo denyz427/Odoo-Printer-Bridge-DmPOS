@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Building the DmPOS Installer</title><style>
+:root{--paper:#fff;--ink:#16181c;--muted:#5f636b;--rule:#e3e0d8;--biru:#14509a;
+--amber:#8a5200;--amber-bg:#fdf6ea;--code-bg:#f5f5f3;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:48rem;margin:0 auto;padding:2.5rem 1.25rem 6rem}
+h1{font-size:1.85rem;line-height:1.2;margin:0 0 .6rem;letter-spacing:-.01em;
+padding-bottom:1rem;border-bottom:2px solid var(--ink)}
+h2{font-size:1.3rem;margin:3rem 0 1rem;padding-bottom:.45rem;border-bottom:1px solid var(--biru);letter-spacing:-.01em}
+h3{font-size:1.05rem;margin:2rem 0 .6rem}
+h4{font-size:.98rem;margin:1.5rem 0 .5rem}
+p,li{font-size:.97rem}p{margin:0 0 1rem}
+ul,ol{padding-left:1.35rem;margin:0 0 1rem}li{margin-bottom:.35rem}
+a{color:var(--biru)}strong{font-weight:650}
+hr{border:0;border-top:1px solid var(--rule);margin:2.5rem 0}
+code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.86em;
+background:var(--code-bg);padding:.1em .32em;border-radius:2px}
+pre{background:var(--code-bg);border-left:3px solid var(--rule);padding:.9rem 1rem;
+overflow-x:auto;font-size:.8rem;line-height:1.55;margin:0 0 1.25rem}
+pre code{background:none;padding:0;font-size:inherit}
+.tbl{overflow-x:auto;margin:0 0 1.4rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:650;border-bottom:1.5px solid var(--ink)}
+blockquote{margin:0 0 1.4rem;padding:.85rem 1rem;border-left:4px solid var(--amber);background:var(--amber-bg)}
+blockquote p:last-child{margin-bottom:0}
+.meta{color:var(--muted);font-size:.9rem}
+@media print{@page{margin:15mm}body{font-size:10.5pt}.wrap{max-width:none;padding:0}
+h2{break-after:avoid}pre,table,blockquote{break-inside:avoid}a{color:inherit;text-decoration:none}}
+
+.check{list-style:none;padding-left:.2rem}
+</style></head>
+<body><div class="wrap">
+<h1 id="building-the-dmpos-installer">Building the DmPOS Installer</h1>
+<p>The end result of this guide is <strong>one file</strong>, for example
+<code>DmPOS-Setup-1.12.1.0.exe</code>. That file is copied to the cashier PC and double-clicked.
+The installer installs the whole app, creates shortcuts in the Start Menu (and on the
+Desktop if chosen), and registers DmPOS in <strong>Settings → Apps</strong> so it can be
+removed cleanly.</p>
+<p>This work is done <strong>on one PC only</strong> (the build PC), which does not have to be a cashier PC.
+The cashier PC needs neither Python nor Inno Setup.</p>
+<p>App version: 1.12.1 (printer bridge only: POS receipts, large dot matrix printer and laser printer; the receipt
+layout and the document layouts are set in Odoo)</p>
+<hr />
+<h2 id="contents">Contents</h2>
+<ul>
+<li><a href="#1-is-inno-setup-still-the-best-choice">1. Is Inno Setup still the best choice?</a></li>
+<li><a href="#2-what-you-need">2. What you need</a></li>
+<li><a href="#3-step-1-install-python-312">3. Step 1 — Install Python 3.12</a></li>
+<li><a href="#4-step-2-install-inno-setup">4. Step 2 — Install Inno Setup</a></li>
+<li><a href="#5-step-3-prepare-the-source-code">5. Step 3 — Prepare the source code</a></li>
+<li><a href="#6-step-4-double-click-build-installerbat">6. Step 4 — Double-click build-installer.bat</a></li>
+<li><a href="#7-step-5-check-the-result">7. Step 5 — Check the result</a></li>
+<li><a href="#8-step-6-test-the-installer-before-taking-it-to-the-shop">8. Step 6 — Test the installer before taking it to the shop</a></li>
+<li><a href="#9-the-manual-way-through-the-inno-setup-window">9. The manual way through the Inno Setup window</a></li>
+<li><a href="#10-making-a-new-version">10. Making a new version</a></li>
+<li><a href="#11-windows-smartscreen-warnings-and-code-signing">11. Windows SmartScreen warnings and code signing</a></li>
+<li><a href="#12-what-the-installer-does">12. What the installer does</a></li>
+<li><a href="#13-when-something-goes-wrong">13. When something goes wrong</a></li>
+<li><a href="#14-long-term-maintenance">14. Long-term maintenance</a></li>
+<li><a href="#15-what-has-and-has-not-been-tested">15. What has and has not been tested</a></li>
+</ul>
+<hr />
+<h2 id="1-is-inno-setup-still-the-best-choice">1. Is Inno Setup still the best choice?</h2>
+<p><strong>Yes, for this app.</strong> The reasons:</p>
+<ul>
+<li>The result is <strong>one .exe file</strong> that installs the complete app folder, creates
+  shortcuts and provides an uninstaller. That is exactly what is needed.</li>
+<li>The recipe is one text file (<code>installer\DmPOS.iss</code>) that can be rebuilt at any
+  time with one command. There are no clicks to remember.</li>
+<li>It is still actively developed. As of September 2026, the latest version is <strong>Inno Setup
+  7.1.0</strong> (released 12 August 2026). Inno Setup 6 is still updated too
+  (6.7.3, May 2026). The DmPOS recipe works with both.</li>
+</ul>
+<p>The alternatives:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Result</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Inno Setup</strong> (chosen)</td>
+<td>One <code>setup.exe</code></td>
+<td>Simple recipe, complete documentation</td>
+</tr>
+<tr>
+<td>NSIS</td>
+<td>One <code>setup.exe</code></td>
+<td>Works just as well; its script language is harder to read</td>
+</tr>
+<tr>
+<td>WiX / MSI</td>
+<td>An <code>.msi</code> file</td>
+<td>Useful if PCs are managed through Group Policy/Intune. Much more complicated, not needed for one shop</td>
+</tr>
+<tr>
+<td>Copy the <code>dist\DmPOS</code> folder</td>
+<td>Folder</td>
+<td>The old way. No Start Menu shortcut and no uninstaller</td>
+</tr>
+<tr>
+<td>~~<code>build.bat onefile</code>~~</td>
+<td>—</td>
+<td>Removed in 1.9: an .exe that extracts itself is the pattern antivirus programs suspect most often. DmPOS is built as an ordinary folder without a compressor (UPX)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="about-the-inno-setup-licence">About the Inno Setup licence</h3>
+<p>Inno Setup can be downloaded and used without paying. However, since version 6.5,
+its author <strong>asks</strong> commercial users to buy a licence. According to its official
+page:</p>
+<ul>
+<li>A "commercial user" is a company with an annual revenue above
+  USD 5,000. <strong>ExampleCompany is one.</strong></li>
+<li>The request <strong>also</strong> applies to installers that are only used inside
+  your own company.</li>
+<li>The licence is <strong>not strictly enforced</strong>, and installers made without
+  a licence are not marked in any way.</li>
+<li>The licence is paid once, valid forever, including two years of updates.</li>
+<li>"Using" means running Inno Setup to build installers.
+  Running an installer on a cashier PC does not count.</li>
+</ul>
+<p>Prices and purchase: <strong>jrsoftware.org → Purchase</strong>. The decision to buy lies with
+the business owner.</p>
+<hr />
+<h2 id="2-what-you-need">2. What you need</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows 10/11 64-bit PC</td>
+<td>The build PC. It does not have to be a cashier PC</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>To install Python, Inno Setup and the Python libraries (only slow the first time)</td>
+</tr>
+<tr>
+<td>Python 3.12</td>
+<td>Step 1</td>
+</tr>
+<tr>
+<td>Inno Setup 7 (or 6.3 and newer)</td>
+<td>Step 2</td>
+</tr>
+<tr>
+<td>Source code: this repository</td>
+<td>Step 3</td>
+</tr>
+<tr>
+<td>About 1 GB of disk space</td>
+<td>For <code>.venv</code>, the build result and the installer</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Not needed</strong>: Visual Studio, a C/C++ compiler or Node.js.</p>
+<hr />
+<h2 id="3-step-1-install-python-312">3. Step 1 — Install Python 3.12</h2>
+<p>Skip this step if <code>build.bat</code> has ever run successfully on this PC.</p>
+<ol>
+<li>Open <strong>python.org → Downloads → Windows</strong> and install the <strong>Python Install Manager</strong>.</li>
+<li>Open <strong>Command Prompt</strong> (press the Windows key, type <code>cmd</code>, Enter), then type:
+   <div class="highlight"><pre><span></span><code>py install 3.12
+</code></pre></div>
+   If it asks whether a folder should be added to PATH, any answer is fine.</li>
+<li>Check:
+   <div class="highlight"><pre><span></span><code>py -3.12 --version
+py -3.12 -c &quot;import tkinter; print(&#39;tkinter ok&#39;)&quot;
+</code></pre></div>
+   It must show <code>Python 3.12.x</code> and <code>tkinter ok</code>.</li>
+</ol>
+<p><strong>If <code>tkinter</code> fails:</strong> on python.org/downloads/windows, download the release
+<strong>Python 3.12.x → Windows installer (64-bit)</strong>, tick <strong>Add python.exe to
+PATH</strong>, then <strong>Install Now</strong>.</p>
+<p><strong>Why it must be 3.12:</strong> the library versions in <code>requirements.txt</code> are locked and tested
+with Python 3.12. <code>build.bat</code> refuses other versions.</p>
+<hr />
+<h2 id="4-step-2-install-inno-setup">4. Step 2 — Install Inno Setup</h2>
+<p><strong>Method A — through the browser</strong></p>
+<ol>
+<li>Open <strong>jrsoftware.org/isdl.php</strong>.</li>
+<li>In the <strong>Inno Setup 7</strong> section, download <strong>innosetup-7.1.0-x64.exe</strong> (the 64-bit version
+   is recommended by its author). If there is a newer version, use the
+   newest.</li>
+<li>Run it, then follow the steps with the default choices.<ul>
+<li>If it asks <em>for all users</em> or <em>only for me</em>, both work.
+  <code>build-installer.bat</code> looks in both locations.</li>
+</ul>
+</li>
+</ol>
+<p><strong>Method B — through Command Prompt (winget)</strong></p>
+<div class="highlight"><pre><span></span><code>winget install --id JRSoftware.InnoSetup.7 -e -s winget -i
+</code></pre></div>
+<p><strong>Check:</strong> the Start Menu must contain <strong>Inno Setup Compiler</strong>.</p>
+<blockquote>
+<p>An already installed Inno Setup 6 (version 6.3 or newer) can be used too.
+Inno Setup 6 and 7 may be installed side by side; <code>build-installer.bat</code>
+prefers version 7.</p>
+</blockquote>
+<hr />
+<h2 id="5-step-3-prepare-the-source-code">5. Step 3 — Prepare the source code</h2>
+<ol>
+<li>Download this repository (on its web page: <strong>Code</strong> → <strong>Download ZIP</strong>, then right-click the
+   zip → <strong>Extract All…</strong>) or clone it with git, to a short folder, for example <code>C:\src\DmPOS</code>.<ul>
+<li><strong>Avoid OneDrive folders, or a Desktop or Documents folder</strong> synced by
+  OneDrive: syncing can lock files in the middle of a build.</li>
+</ul>
+</li>
+<li>Make sure the content looks like this:</li>
+</ol>
+<div class="highlight"><pre><span></span><code>C:\src\DmPOS\
+├── build-installer.bat         ← the one to click
+├── build.bat                  ← called automatically by build-installer.bat
+├── installer\
+│   └── DmPOS.iss            ← the Inno Setup recipe
+├── app\                       ← the app code
+├── docs\
+│   └── DmPOS-USER-GUIDE.html   ← installed on the cashier PC too
+└── tests\                     ← automatic tests
+</code></pre></div>
+<hr />
+<h2 id="6-step-4-double-click-build-installerbat">6. Step 4 — Double-click build-installer.bat</h2>
+<p>Double-click <strong><code>build-installer.bat</code></strong>. A black window opens and
+runs everything in order:</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What happens</th>
+<th>Duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1/4</td>
+<td>Creates a separate Python environment <code>.venv</code></td>
+<td>Once only</td>
+</tr>
+<tr>
+<td>2/4</td>
+<td>Installs the Python libraries from the internet</td>
+<td>2–5 minutes the first time, fast after that</td>
+</tr>
+<tr>
+<td>3/4</td>
+<td>Runs the automatic tests (runner, security, text mode, dot matrix, printer list, printer connections, package integrity). <strong>If one fails, the build stops here</strong></td>
+<td>About 30 seconds</td>
+</tr>
+<tr>
+<td>4/4</td>
+<td>PyInstaller builds <code>dist\DmPOS\</code></td>
+<td>1–3 minutes</td>
+</tr>
+<tr>
+<td>Inno Setup</td>
+<td>Packs <code>dist\DmPOS\</code> into one installer</td>
+<td>1–2 minutes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Do not close the window until this appears:</p>
+<div class="highlight"><pre><span></span><code>DONE. The installer is in the folder installer_output:
+DmPOS-Setup-1.12.1.0.exe
+
+SHA-256 fingerprint (write it down or send it SEPARATELY from the installer file):
+3f1c… (64 letters and digits)
+</code></pre></div>
+<p>Then press any key to close it.</p>
+<hr />
+<h2 id="7-step-5-check-the-result">7. Step 5 — Check the result</h2>
+<div class="highlight"><pre><span></span><code>C:\src\DmPOS\installer_output\DmPOS-Setup-1.12.1.0.exe
+</code></pre></div>
+<ul>
+<li><strong>Only this file</strong> goes to the cashier PC (flash drive, Google Drive, etc.).</li>
+<li>The <strong>SHA-256 fingerprint</strong> is saved in <code>DmPOS-Setup-1.12.1.0.exe.sha256.txt</code> in the same
+  folder. Send that fingerprint <strong>through another channel</strong> (for example a WhatsApp message),
+  not together with the installer file. On the cashier PC, the fingerprint is compared before
+  installing (User Guide section 1a step 2). If the file was changed on the way,
+  its fingerprint is certain to differ.</li>
+<li>Its size is usually tens of MB, because Python and all its libraries are
+  inside it.</li>
+<li>The version number in the file name is taken automatically from <code>DmPOS.exe</code>, and so is the
+  app name shown in the installer, the Start Menu and Settings → Apps
+  (<a href="#renaming-the-app">Renaming the app</a>).</li>
+</ul>
+<hr />
+<h2 id="8-step-6-test-the-installer-before-taking-it-to-the-shop">8. Step 6 — Test the installer before taking it to the shop</h2>
+<p>Test it first on the build PC (or a spare PC), so problems are not found when
+the shop opens.</p>
+<ol>
+<li>Double-click <code>DmPOS-Setup-1.12.1.0.exe</code>.</li>
+<li>If <strong>Windows protected your PC</strong> appears: click <strong>More info → Run anyway</strong>.
+   (Explained in <a href="#11-windows-smartscreen-warnings-and-code-signing">section 11</a>.)</li>
+<li>Approve the <strong>User Account Control</strong> window (Yes).</li>
+<li>Follow the wizard: <strong>Next → (tick Create a desktop shortcut if wanted) → Install</strong>.</li>
+<li>On the last page, leave <strong>Launch …</strong> (the app name) ticked → <strong>Finish</strong>.</li>
+</ol>
+<p>Check this list (<em>app name</em> = <code>APP_NAME</code> in <code>app\paths.py</code>, currently
+<strong>DmPOS - Odoo Printer Bridge</strong>):</p>
+<ul class="check">
+<li>☐ DmPOS opens, window title = <code>APP_TITLE</code> (currently <em>denyz427's Odoo Printer Bridge</em>).</li>
+<li>☐ There are five tabs: <strong>Status, Odoo &amp; Security, Small Receipts, Large Printer, Laser
+  &amp; Inkjet Printer</strong>. The <strong>Receipt Layout</strong> tab is indeed gone since 1.8.0.</li>
+<li>☐ Tab <strong>Small Receipts → Search printers automatically…</strong> finishes searching within a few
+  seconds and shows a list of results.</li>
+<li>☐ The Start Menu contains <em>app name</em> and <strong>User Guide</strong> <em>app name</em>;
+  the old shortcuts named <strong>DmPOS</strong> (up to 1.9.0), <strong>DmPOS Odoo Printer
+  Bridge</strong> (1.9.1) and <strong>Panduan Pemakaian</strong> <em>app name</em> (up to 1.11.1) are gone.</li>
+<li>☐ <strong>Settings → Apps → Installed apps</strong> contains <em>app name</em>.</li>
+<li>☐ <code>C:\Program Files\DmPOS</code> contains <em>app name</em><code>.exe</code> (not <code>DmPOS.exe</code>).
+  If installed over an old version with autostart ticked: the tick stays, and
+  DmPOS opens by itself after the PC restarts.</li>
+<li>☐ Close DmPOS (answer <strong>Yes</strong> if asked), then remove it through <strong>Settings →
+  Apps →</strong> <em>app name</em> <strong>→ Uninstall</strong>. The folder <code>C:\Program Files\DmPOS</code> is gone, and
+  the data folder <code>%APPDATA%\DmPOS</code> <strong>is still there</strong> (on purpose).</li>
+</ul>
+<p>Once everything passes, the installer is ready to go to the shop. How to install it on the cashier
+PC is in the <strong>DmPOS User Guide</strong>, section 1.</p>
+<hr />
+<h2 id="9-the-manual-way-through-the-inno-setup-window">9. The manual way through the Inno Setup window</h2>
+<p>Used when you want to see or change the installer recipe.</p>
+<ol>
+<li>Run <strong><code>build.bat</code></strong> until
+   <code>DONE: dist\DmPOS\DmPOS.exe</code> appears.</li>
+<li>Open <strong>Inno Setup Compiler</strong> from the Start Menu.</li>
+<li><strong>File → Open</strong> → choose <code>installer\DmPOS.iss</code>.</li>
+<li>Menu <strong>Build → Compile</strong>.</li>
+<li>The result is the same: <code>installer_output\DmPOS-Setup-&lt;version&gt;.exe</code>.</li>
+</ol>
+<p>If the error <em>"dist\DmPOS\DmPOS.exe does not exist yet"</em> appears, step 1 has not
+been run.</p>
+<hr />
+<h2 id="10-making-a-new-version">10. Making a new version</h2>
+<p>Every time the code changes:</p>
+<ol>
+<li>Raise the version number in <strong>one place</strong>: <code>app\paths.py</code> → <code>APP_VERSION = "1.12.1"</code>.
+   Since 1.9.1 <code>DmPOS.spec</code> fills in the version of <code>DmPOS.exe</code> from that number, and
+   the installer takes it from <code>DmPOS.exe</code>.</li>
+<li>Double-click <code>build-installer.bat</code>.</li>
+<li>Install the new installer on the cashier PC <strong>over</strong> the old version. There is no need
+   to remove the old version; the settings and certificates stay.</li>
+</ol>
+<h3 id="renaming-the-app">Renaming the app</h3>
+<p>The name the user sees is set in <strong>one place</strong>: <code>app\paths.py</code> →
+<code>APP_NAME</code> (currently <code>"DmPOS - Odoo Printer Bridge"</code>) and <code>APP_TITLE</code> (the window
+title, currently <code>"denyz427's Odoo Printer Bridge"</code>). Change them, save, then double-click
+<code>build-installer.bat</code>. What changes with it: the window and all app messages, the
+log, error messages shown in Odoo, test pages, print job names in the Windows
+queue, the <code>.exe</code> details (Properties, Task Manager), the name of the installed <code>.exe</code>
+(since 1.10.0), and the name in the installer, the Start Menu, the Desktop and Settings → Apps.</p>
+<ul>
+<li><code>APP_NAME</code> is used as the shortcut name and the <code>.exe</code> name, so it must not contain
+  <code>\ / : * ? " &lt; &gt; |</code> nor <code>{ } , %</code> (they have a special meaning in the installer). The package
+  integrity test stops the build if they appear.</li>
+<li><strong>What deliberately stays</strong> (changing it breaks PCs that are already installed): the name of
+  the built <code>.exe</code> (<code>dist\DmPOS\DmPOS.exe</code>; the installer installs it under the app
+  name), the folder <code>C:\Program Files\DmPOS</code>, the data folder
+  <code>%APPDATA%\DmPOS</code> (settings and certificates), <code>AppId</code>, the autostart name, and
+  the addresses the Odoo modules call (<code>/dmpos/...</code>).</li>
+<li>Shortcuts with an old name are not removed automatically, except <strong>DmPOS</strong> (the name up to
+  1.9.0), <strong>DmPOS Odoo Printer Bridge</strong> (1.9.1) and the Indonesian guide shortcut (up to 1.11.1);
+  see <code>[InstallDelete]</code> in <code>installer\DmPOS.iss</code>. After renaming again, add
+  <code>[InstallDelete]</code> lines for the shortcut and the <code>.exe</code> with the previous name (or delete them by hand
+  on the cashier PC). An autostart pointing to the old <code>.exe</code> in the program folder is redirected
+  automatically.</li>
+<li>The user guide (<code>docs\DmPOS-USER-GUIDE.md</code>) gives the on-screen name in
+  the paragraph <strong>App name</strong> at the beginning; other quotes of on-screen text use
+  <strong>…</strong> (the note <em>What is new in 1.9.1</em> is history). Update that paragraph, then
+  rebuild its .html:
+  <code>python build_tools\document_html.py docs\DmPOS-USER-GUIDE.md</code>.</li>
+<li>The Odoo modules (<code>dm_receipt</code>, <code>dm_invoice_do_format</code>) have their own texts that
+  mention DmPOS; the name there does not change with it.</li>
+</ul>
+<p><strong>Never change <code>AppId</code></strong> in <code>installer\DmPOS.iss</code>. Windows uses
+that number to recognise that a new installer is a DmPOS update. If it is
+changed, Windows treats it as another app and there will be two DmPOS installed.</p>
+<p>Since version 1.3.0 this installer only contains the printer bridge. The Odoo modules
+(<code>dm_receipt</code>, <code>dm_invoice_do_format</code>, <code>dm_sales_report_per_brand</code>) are kept in their own repositories (<em>Odoo 19 Free Modules</em> and <em>Odoo 19 Paid Modules</em>)
+and imported separately. Since 1.8.0 the app no longer makes <code>dm_receipt.zip</code> either (the
+Receipt Layout tab was removed): that module is in the repository <em>Odoo 19 Free Modules</em>, and the receipt
+layout is set in Odoo.</p>
+<p>This source folder contains no Odoo module at all: <code>dm_invoice_do_format</code> (all
+the layouts of invoices, delivery notes and purchase documents) is also made and imported
+separately (the <code>addon_odoo</code> copy that used to be here was removed in 1.9.0). The data
+contract between the module and DmPOS is still tested with sample data made by that module in
+<code>tests\fixtures</code> (<code>payload_*.json</code>). <code>build.bat</code> runs
+<code>tests\test_dotmatrix.py</code> before building the .exe.</p>
+<hr />
+<h2 id="11-windows-smartscreen-warnings-and-code-signing">11. Windows SmartScreen warnings and code signing</h2>
+<p>An installer that is not signed with a <strong>code signing certificate</strong> shows
+<strong>"Windows protected your PC"</strong> or <em>Unknown publisher</em> when it is
+first run. This is normal for a home-made app. Click <strong>More info
+→ Run anyway</strong>.</p>
+<p>DmPOS works fully without a signature. What has been done so security programs
+rarely get suspicious (since 1.9): DmPOS is built as an ordinary folder without
+a compressor (no UPX, no one-file mode that extracts itself), with
+version information and the author's name in its .exe file. There are no tricks to
+"hide" from antivirus: such tricks are exactly what gets a program flagged as
+dangerous.</p>
+<p>If an antivirus ever gives a false warning, report it as a <em>false
+positive</em> to the antivirus maker (Microsoft: the page <em>Submit a file for
+malware analysis</em>), or add an exclusion for the DmPOS folder.</p>
+<p>Removing the SmartScreen warning permanently needs a paid code signing
+certificate from an official issuer in the company's name.
+<code>build-installer.bat</code> is ready to use one: if one is ever bought, set
+<strong>one of these</strong> in Command Prompt before running <code>build-installer.bat</code>:</p>
+<div class="highlight"><pre><span></span><code>set DMPOS_SIGN_SHA1=&lt;SHA-1 fingerprint of the certificate installed in Windows / USB token&gt;
+</code></pre></div>
+<p>or</p>
+<div class="highlight"><pre><span></span><code>set DMPOS_SIGN_PFX=D:\secret\certificate.pfx
+set DMPOS_SIGN_PASS=&lt;pfx password&gt;
+</code></pre></div>
+<p><code>DmPOS.exe</code> is signed <strong>before</strong> Inno Setup packs it, and the file
+<code>DmPOS-Setup-….exe</code> afterwards, with <code>signtool</code> from the Windows SDK (part
+<em>Signing Tools</em>) and the timestamp server <code>http://timestamp.digicert.com</code>. Without
+those variables the installer is built as usual, without a signature.</p>
+<hr />
+<h2 id="12-what-the-installer-does">12. What the installer does</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Program location</td>
+<td><code>C:\Program Files\DmPOS</code> (needs Administrator permission once, when installing)</td>
+</tr>
+<tr>
+<td>Data location</td>
+<td><code>%APPDATA%\DmPOS</code>, belonging to the Windows account that uses DmPOS. <strong>Not touched</strong> when reinstalling, updating or removing</td>
+</tr>
+<tr>
+<td>Shortcuts</td>
+<td>Start Menu: <em>app name</em> (<code>APP_NAME</code>) and <strong>User Guide</strong> <em>app name</em>. Desktop: if ticked. Old shortcuts named <strong>DmPOS</strong> (up to 1.9.0), <strong>DmPOS Odoo Printer Bridge</strong> (1.9.1) and <strong>Panduan Pemakaian</strong> <em>app name</em> (up to 1.11.1) are removed when updating</td>
+</tr>
+<tr>
+<td>When finished</td>
+<td>DmPOS is opened as the normal user, <strong>not</strong> as Administrator</td>
+</tr>
+<tr>
+<td>If DmPOS is running</td>
+<td>The installer and uninstaller ask for DmPOS to be closed first</td>
+</tr>
+<tr>
+<td>Updating</td>
+<td>The old library version (<code>_internal</code>) is removed first, then replaced by the new one</td>
+</tr>
+<tr>
+<td>Program name</td>
+<td>The <code>.exe</code> is installed under the app name (since 1.10.0); <code>DmPOS.exe</code> from an old version is removed</td>
+</tr>
+<tr>
+<td>Old autostart</td>
+<td>An autostart to the old <code>.exe</code> in the program folder is redirected to the new <code>.exe</code> (also in silent installs). If it points to another copy (for example <code>C:\DmPOS</code>), the installer explains how to update it</td>
+</tr>
+<tr>
+<td>Removing</td>
+<td>The program and shortcuts are removed. An autostart pointing to the program folder is removed too. Data and certificates <strong>stay</strong></td>
+</tr>
+<tr>
+<td>System</td>
+<td>Windows 10/11 64-bit</td>
+</tr>
+</tbody>
+</table></div>
+<p>The recipe is in <code>installer\DmPOS.iss</code>; every section has comments.</p>
+<hr />
+<h2 id="13-when-something-goes-wrong">13. When something goes wrong</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Message / symptom</th>
+<th>Cause and solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Python is not installed</code> / <code>Python 3.12 is not installed</code></td>
+<td>Repeat <a href="#3-step-1-install-python-312">Step 1</a></td>
+</tr>
+<tr>
+<td><code>Could not install the libraries</code></td>
+<td>Check the internet connection. An office proxy or antivirus may block pip. Try another network</td>
+</tr>
+<tr>
+<td><code>... TESTS FAILED - build cancelled</code></td>
+<td>A code change broke something. Run <code>run-tests.bat</code> to see which test fails. The installer is deliberately not built</td>
+</tr>
+<tr>
+<td><code>Inno Setup not found</code></td>
+<td>Install Inno Setup (<a href="#4-step-2-install-inno-setup">Step 2</a>). If it is installed elsewhere, open Command Prompt in the source folder and type <code>set ISCC=D:\location\Inno Setup 7\ISCC.exe</code> and <code>build-installer.bat</code></td>
+</tr>
+<tr>
+<td><code>dist\DmPOS\DmPOS.exe does not exist yet</code></td>
+<td>Build stage 4/4 failed, or the file was deleted. Run <code>build-installer.bat</code> again and read the stage 4/4 messages</td>
+</tr>
+<tr>
+<td>Inno Setup: <code>Unknown identifier</code> or an error on a certain line of <code>DmPOS.iss</code></td>
+<td>The Inno Setup version is too old. Use Inno Setup 7, or 6.3 and newer</td>
+</tr>
+<tr>
+<td>The build is very slow or fails with "Access is denied"</td>
+<td>Antivirus/OneDrive locks files. Move the source to <code>C:\src\DmPOS</code>, close Explorer in the folder <code>dist</code>, try again</td>
+</tr>
+<tr>
+<td>The antivirus deletes <code>DmPOS.exe</code> or the installer</td>
+<td>Exclude the source folder from scanning during the build. Permanent solution: code signing (<a href="#11-windows-smartscreen-warnings-and-code-signing">section 11</a>)</td>
+</tr>
+<tr>
+<td>While installing or removing: <em>"Setup has detected that DmPOS is currently running"</em></td>
+<td>Close DmPOS on that PC (the × button → <strong>Yes</strong>), then click <strong>OK</strong></td>
+</tr>
+<tr>
+<td>Two "DmPOS" in Settings → Apps</td>
+<td><code>AppId</code> was changed at some point. Remove both, set <code>AppId</code> back to its original value, build the installer again</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="14-long-term-maintenance">14. Long-term maintenance</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>What</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every 6–12 months</td>
+<td>Raise the library versions in <code>requirements.txt</code> one by one, run <code>run-tests.bat</code>, then build a new installer</td>
+<td>Security libraries (especially <code>cryptography</code>) get regular fixes</td>
+</tr>
+<tr>
+<td>Every 6–12 months</td>
+<td>Update Inno Setup to the latest version</td>
+<td>Security fixes in the installers it builds</td>
+</tr>
+<tr>
+<td>After a major Odoo version upgrade</td>
+<td>Print one test receipt in the new Odoo</td>
+<td>The POS connection points may change (see User Guide section 9a)</td>
+</tr>
+<tr>
+<td>Before Python 3.12 reaches the end of its support</td>
+<td>Move the build to the next Python version and run all tests</td>
+<td>According to the Python release schedule, 3.12 gets security fixes until about October 2028. A <code>DmPOS.exe</code> that is already built keeps running after that; only building new versions is affected</td>
+</tr>
+</tbody>
+</table></div>
+<p>The installed app does <strong>not</strong> depend on Python, Inno Setup
+or the internet on the cashier PC, so Windows updates do not break it for that
+reason. The full list of what happens when Windows or Odoo changes is in
+User Guide section 9.</p>
+<hr />
+<h2 id="15-what-has-and-has-not-been-tested">15. What has and has not been tested</h2>
+<p><strong>Tested automatically (on Linux):</strong> all the app code: the bridge runner,
+bridge security, text mode printing (including real receipt data recorded from
+the <code>dm_receipt</code> module), dot matrix, the Windows printer list, the printer connection routes
+(network printers, device files/LPT, CUPS, Windows queues, ESC/POS status,
+and the printer search, with fake printers), and package integrity. The app tabs
+were run on a virtual screen.</p>
+<p><strong>Not tested yet, because there is no Windows and Inno Setup in the test environment:</strong></p>
+<ul>
+<li>Compiling <code>installer\DmPOS.iss</code> with Inno Setup. The recipe uses documented
+  features (<code>GetVersionNumbersString</code>, <code>AppMutex</code>,
+  <code>x64compatible</code>), but it has never been run. If Inno Setup reports
+  an error, the message gives its line number.</li>
+<li><code>build-installer.bat</code> and the small change in <code>build.bat</code> (no-pause mode).</li>
+<li>Installing, updating and removing through the installer on a real Windows.</li>
+<li>Windows-only printer routes with real devices: printers through a driver
+  (image), v4/XPS drivers (XPS_PASS), LPT ports, and Bluetooth. In the automatic tests
+  these routes use fakes.</li>
+</ul>
+<p>That is why <strong><a href="#8-step-6-test-the-installer-before-taking-it-to-the-shop">Step 6</a>
+is required</strong> before the installer is used in the shop.</p>
+</div></body></html>

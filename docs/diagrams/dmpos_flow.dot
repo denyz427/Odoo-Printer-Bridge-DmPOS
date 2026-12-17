@@ -1,0 +1,31 @@
+digraph G {
+  graph [fontname="Carlito", bgcolor="white", pad="0.25", nodesep="0.35", ranksep="0.4", rankdir=TB, newrank=true];
+  node [fontname="Carlito", fontsize=11, margin="0.15,0.07"];
+  edge [fontname="Carlito", fontsize=10, color="#595959", arrowsize=0.8];
+  odoo [label="Odoo in Chrome / Edge on this PC\n(POS receipts, invoices, delivery notes, purchase PDFs)", shape=box, style="rounded,filled", fillcolor="#E2EFDA", color="#548235"];
+  https [label="HTTPS request to https://127.0.0.1 (port 443)\ncertificate from DmPOS's own local CA", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  check [label="Computer, Odoo address,\nmethod and size\nallowed?", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00"];
+  refused [label="Refused (403 / 405 / 413)\nnothing is printed", shape=box, style="rounded,filled", fillcolor="#FBE5E5", color="#C00000"];
+  route [label="What kind\nof request?", shape=diamond, style="filled", fillcolor="#FFF2CC", color="#BF8F00"];
+  question [label="Capability question\n{\"tanya\": \"kemampuan\"}\n→ answer only, nothing printed", shape=note, style="filled", fillcolor="#FFFDE7", color="#A6A6A6"];
+  epos [label="ePOS XML (Odoo standard):\nreceipt image, cut, cash drawer", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  text [label="Other JSON:\ntext receipt from dm_receipt", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  dm [label="/dmpos/dotmatrix:\nfinished text pages from\ndm_invoice_do_format / dm_receipt", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  laser [label="/dmpos/laser:\nPDF of a purchase document", shape=box, style="rounded,filled", fillcolor="#DDEBF7", color="#2E75B6"];
+  small [label="Small receipt printer + cash drawer\n(Epson TM-U220B, ESC/POS)", shape=box, style="filled,dashed", fillcolor="#F2F2F2", color="#7F7F7F"];
+  large [label="Large printer, continuous form\n(Epson LX-310: ESC/P, IBM,\nplain text or Windows driver)", shape=box, style="filled,dashed", fillcolor="#F2F2F2", color="#7F7F7F"];
+  pdf [label="Laser / inkjet printer\n(Windows driver or IPP)", shape=box, style="filled,dashed", fillcolor="#F2F2F2", color="#7F7F7F"];
+  odoo -> https;
+  https -> check;
+  check -> refused [label="no"];
+  check -> route [label="yes"];
+  route -> question;
+  route -> epos;
+  route -> text;
+  route -> dm;
+  route -> laser;
+  epos -> small;
+  text -> small;
+  dm -> large;
+  laser -> pdf;
+}
