@@ -280,7 +280,7 @@ def test_12_every_print_path_starts_with_a_reset():
 
 
 def test_13_old_settings_are_converted():
-    """A config.json from an older build (teks_font: bawaan, dotmatrix_emulation: teks) keeps its meaning."""
+    """A config.json with Indonesian keys and values (teks_font: bawaan, dotmatrix_emulation: teks) keeps its meaning."""
     assert bridge.upgrade_legacy_config({"teks_font": "bawaan"})["text_font"] == bridge.FONT_BUILTIN
     assert bridge.upgrade_legacy_config({"teks_font": "B"})["text_font"] == "B"
     assert bridge.upgrade_legacy_config({"teks_font": "bawaan", "text_font": "A"})["text_font"] == "A"

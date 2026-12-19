@@ -1,17 +1,17 @@
-# DmPOS Desktop App: the Printer Bridge between Odoo and the Shop's Printers (`DmPOS`)
+# DmPOS Desktop App: the Printer Bridge between Odoo and the PC's Printers (`DmPOS`)
 
 | Item | Value |
 |---|---|
 | Name | **DmPOS - Odoo Printer Bridge** (window title "denyz427's Odoo Printer Bridge"); called DmPOS in this document |
 | What it is | A Windows desktop program, **not an Odoo module**. It is installed on every PC that prints from Odoo |
-| Version | 1.12.1 (the engine inside it is the former stand-alone script "Odoo ePOS Bridge v9") |
+| Version | 1.12.2 |
 | Source code | this repository |
 | Made with | Python 3.12 and Tkinter (window); PyInstaller 6.22.3 (program folder); Inno Setup 7, or 6.3 and newer (installer) |
 | Runs on | Windows 10 / 11, 64-bit. The engine and the tests also run on Linux and macOS, with fewer connection types |
 | Used by these Odoo modules | `dm_receipt` (POS receipts as image, text or large receipt; cash drawer), `dm_invoice_do_format` (dot-matrix documents; purchase PDFs to a laser printer), `dm_sales_report_per_brand` (payment slip in text mode) |
-| Replaces | An Epson IoT Box or an Epson printer with a network card, and the old stand-alone "Odoo ePOS Bridge" script that ran in a black console window |
+| Replaces | An Epson IoT Box or an Epson printer with a network card |
 | Publisher / Author | denyz427 (written in the program and installer) / denyz427 |
-| Guides in this repository | `docs/DmPOS-USER-GUIDE.md` (user guide, also installed as HTML), `BUILDING-THE-INSTALLER.md` (building the installer), `docs/DM-RECEIPT-GUIDE.md` (guide of `dm_receipt`), `docs/BRIDGE-GUIDE.md` (guide of the old stand-alone script v8, history only) |
+| Guides in this repository | `docs/DmPOS-USER-GUIDE.md` (user guide, also installed as HTML), `BUILDING-THE-INSTALLER.md` (building the installer) |
 
 ## Purpose
 - Odoo Online runs on Odoo's servers and is used in a web browser. A web page cannot send data to a COM port, a parallel port or a Windows printer by itself, and printing through the browser always shows the print dialog.
@@ -69,7 +69,7 @@ Typical use (one PC may do everything):
 ## 2. Names, data folder and start-up
 
 ### 2.1 Names
-- `app/paths.py` is the only place for `APP_NAME = "DmPOS - Odoo Printer Bridge"`, `APP_TITLE = "denyz427's Odoo Printer Bridge"` (window title) and `APP_VERSION = "1.12.1"`.
+- `app/paths.py` is the only place for `APP_NAME = "DmPOS - Odoo Printer Bridge"`, `APP_TITLE = "denyz427's Odoo Printer Bridge"` (window title) and `APP_VERSION = "1.12.2"`.
 - `APP_NAME` appears in the window and every message, the log, error texts shown in Odoo, test pages, the names of Windows print jobs (e.g. "<APP_NAME> receipt", "<APP_NAME> <document number>"), the `.exe` details, the installed program name (`<APP_NAME>.exe`), the installer, Start Menu, Desktop and Settings → Apps. It must not contain `\ / : * ? " < > |` nor `{ } , %` (the package test stops the build).
 - **Names that never change** (changing them breaks PCs that are already installed): data folder name `DmPOS`; program folder `C:\Program Files\DmPOS`; build result `dist\DmPOS\DmPOS.exe`; installer `AppId` `{8F3C2A51-6B7D-4E0A-9C1F-3D5E7A9B2C41}` (written with a double `{{` at the start in the `.iss` file); mutex `DmPOS_Running_Mutex`; autostart value `DmPOS`; addresses `/dmpos/dotmatrix` and `/dmpos/laser`; JSON markers `dmpos_text` and `dmpos_dotmatrix`; user name `DmPOS` in IPP and LPR jobs.
 
@@ -97,17 +97,17 @@ Typical use (one PC may do everything):
    - a Windows mutex `DmPOS_Running_Mutex` (one per Windows session; the installer uses the same name to see that the app is open), and
    - a marker socket on `127.0.0.1:47291` (exclusive use), shared by all sessions of the PC, because only one program can serve `127.0.0.1:443`.
    - Opened twice by the same user: message "<APP_NAME> is already running. Look for its icon in the taskbar." and the second copy stops.
-   - Already running in **another Windows user's** session (fast user switching or Remote Desktop; since 1.11.0): a small waiting window "<APP_NAME> is being run by another Windows user on this computer." It explains that printing is still served by that other DmPOS, that the other user must install the certificate for all Windows users if this user's browser refuses the connection, and that this DmPOS takes over by itself when the other one is closed. It tries to take over every 3 seconds; the button **Close** stops waiting. When started by autostart, the waiting window is minimised.
+   - Already running in **another Windows user's** session (fast user switching or Remote Desktop): a small waiting window "<APP_NAME> is being run by another Windows user on this computer." It explains that printing is still served by that other DmPOS, that the other user must install the certificate for all Windows users if this user's browser refuses the connection, and that this DmPOS takes over by itself when the other one is closed. It tries to take over every 3 seconds; the button **Close** stops waiting. When started by autostart, the waiting window is minimised.
    - Outside Windows: a marker socket in use means "already running".
-3. Autostart repair: if the autostart entry points to an `.exe` that no longer exists in the same folder (an old name), it is pointed to the current `.exe`.
+3. Autostart repair: if the autostart entry points to an `.exe` that does not exist in the same folder (another name), it is pointed to the running `.exe`.
 4. High-DPI awareness (`SetProcessDpiAwareness(1)`), then the window opens. With `--autostart` (used by the autostart entry) the bridge is started and the window is minimised 0.7 s later.
 5. Unexpected error at start: the details are written to `crash.log` and the message "<APP_NAME> stopped because of an error. Details saved in: <file>" is shown.
 
 ## 3. Settings (`config.json`)
 - A plain JSON file in the data folder. Keys that start with `_` are comments (explanations) and are ignored.
 - Reading: the built-in defaults first, then the file on top, so **a missing key takes its default**. A damaged file gives "config.json is damaged at line N: …"; the app repairs this by itself (section 5.1).
-- A brand-new file (first start) holds the defaults plus three values for the company's cashier PC: `backend` = `serial`, `serial_device` = `COM3`, `profile` = `TM-U220B`.
-- A file from an older build is converted when it is read: old key names (`LEGACY_CONFIG_KEYS`, e.g. `teks_font` → `text_font`) and old values (`LEGACY_CONFIG_VALUES`: font `bawaan` → `built-in`, emulation `teks` → `text`) get their current spelling; a key already set under its current name wins.
+- A brand-new file (first start) holds the defaults: `backend` = `win32raw` (Windows printer (RAW), no printer chosen yet), `serial_device` = `COM3`, `profile` = `TM-U220B`.
+- Indonesian key names (`LEGACY_CONFIG_KEYS`, e.g. `teks_font` → `text_font`) and values (`LEGACY_CONFIG_VALUES`: font `bawaan` → `built-in`, emulation `teks` → `text`) are read under their English spelling; a key already set under its English name wins.
 - The default of `allowed_origins` is used only when the key is missing (a new file). An existing empty list stays empty, which means every request is refused.
 - Saving from a tab writes **only that tab's keys**, keeps every other key, writes safely (a temporary `.tmp` file, then a rename) and refreshes `config.json.bak`.
 - Column "Tab" says where a value is edited; "file" means only in `config.json` (tab Odoo & Security → **Open config.json**, then **Reload**).
@@ -144,7 +144,7 @@ Typical use (one PC may do everything):
 | `calibration_width_mm`, `calibration_height_mm` | `0`, `0` | Small Receipts | Measured size of the calibration box; 0 = not calibrated |
 | `content_full_width` | `true` | file | Stretch image receipts to the full print width (only after calibration) |
 | `threshold_black` | `160` | Small Receipts | Black threshold 1–240 (higher values are lowered to 240; the comment inside `config.json` still says 1–254). Raise it when letters are thin or broken, lower it when letters smudge |
-| `dither` | `false` | file | Floyd–Steinberg dithering instead of the threshold (old method) |
+| `dither` | `false` | file | Floyd–Steinberg dithering instead of the threshold |
 | `trim_white` | `true` | Small Receipts | Remove white rows at the top and bottom of image receipts (needs calibration) |
 | `room_upper_mm`, `room_lower_mm` | `1`, `1` | Small Receipts | White space added at the top / bottom of image receipts |
 | `cut_enabled` | `true` | Small Receipts | Cut the paper (off: 3 empty lines instead, e.g. TM-U220D without cutter) |
@@ -218,14 +218,14 @@ Typical use (one PC may do everything):
 
 ### 4.1 General behaviour
 - Window 1000 × 720 (minimum 860 × 600), Windows theme "vista" (otherwise "clam"), icon `dmpos.png`. Tabs in this order: **Status**, **Odoo & Security**, **Small Receipts**, **Large Printer**, **Laser & Inkjet Printer**. Long tabs scroll.
-- The mouse wheel over a drop-down list or a number box scrolls the tab and **never changes the value** (since 1.10). Values change only by clicking, arrow keys or typing.
+- The mouse wheel over a drop-down list or a number box scrolls the tab and **never changes the value**. Values change only by clicking, arrow keys or typing.
 - Every 150 ms new log text is added to the log box (only the last 3000 lines are kept) and the status line is refreshed; every 5 s the bridge watchdog runs (section 5.1); every 3 s the "Checks" panel is recalculated in a background thread and redrawn only when something changed.
-- An unexpected error in any button is written to the log and `crash.log`; the message "Terjadi kesalahan: … Pencetakan tetap berjalan. Rincian: <file>" appears at most once per 60 s. Printing goes on.
+- An unexpected error in any button is written to the log and `crash.log`; the message "An error occurred: … Printing keeps running. Details: <file>" appears at most once per 60 s. Printing goes on.
 - Every settings tab has the button **Save**. It checks the inputs (on an error: a message and nothing is saved), writes that tab's keys and, if the bridge is running, restarts it: "Saved. The bridge was restarted with the new settings." Otherwise: "Saved."
-- **Unsaved changes** (since 1.10). When the window is closed or **Reload** is pressed while a tab differs from what was last loaded or saved, a dialog asks "Save settings changes before closing?" (or "… before reloading?") with "Not saved yet: tab …" and the buttons **Save**, **Don't Save** and **Cancel** (Esc or × = Cancel; Enter presses the focused button, first Save).
+- **Unsaved changes**. When the window is closed or **Reload** is pressed while a tab differs from what was last loaded or saved, a dialog asks "Save settings changes before closing?" (or "… before reloading?") with "Not saved yet: tab …" and the buttons **Save**, **Don't Save** and **Cancel** (Esc or × = Cancel; Enter presses the focused button, first Save).
   - The comparison uses the values that Save would write, so `9600 ` and `9600` are equal; a tab with invalid input counts as changed.
   - Save first checks every changed tab. If one is invalid, that tab is shown with "Tab <name>: <error> Nothing has been saved yet. Fix the input and try again, or choose Don't Save." and nothing is saved; otherwise all of them are written at once.
-- **Closing (×)** while the bridge runs asks "Closing <APP_NAME> will STOP receipt printing. Yes = close and stop, No = just minimise (keeps printing)". No = the window is minimised (unsaved inputs stay); Yes = the unsaved-changes question, then the bridge stops and the window closes.
+- **Closing (×)** while the bridge runs asks "Closing <APP_NAME> will STOP all printing through it on this PC: POS receipts, the cash drawer, dot-matrix documents and direct PDF printing. Yes = close and stop, No = just minimise (keeps printing)". No = the window is minimised (unsaved inputs stay); Yes = the unsaved-changes question, then the bridge stops and the window closes.
 
 ### 4.2 Tab Status
 - Top: "●  Bridge running" (green) or "●  Bridge stopped" (red); buttons **Start** and **Stop**, only one of them active; red button **■  Stop Printing** (emergency stop, section 6.7).
@@ -257,14 +257,14 @@ Rows of the Checks panel, in this order:
 | Laser printer on | – "Laser printer not chosen yet: PDFs from Odoo are printed through the browser as usual."; ! an error or a printer not found; ✔ "Laser printer: <name>." | Open |
 | Small receipts on | COM: ✔ "Printer on COM3." or ! "COM3 not found. Available ports: …"; Windows: ✔ "Receipt printer: <name>." or ! not chosen / not found; through the driver also ✔ "Printer through driver: choose Image mode in Odoo; the cash drawer cannot be opened through this route."; file: ✔ or ! "<path> does not exist." | Open |
 
-- There is on purpose **no "Allow" button** for refused addresses (removed in 1.10): one click could let a foreign website print and open the cash drawer. The Odoo address must be typed or pasted in tab Odoo & Security.
+- There is on purpose **no "Allow" button** for refused addresses: one click could let a foreign website print and open the cash drawer. The Odoo address must be typed or pasted in tab Odoo & Security.
 - If no list of COM ports can be read, the COM check does not guess and shows ✔. The Windows printer list used by this panel is kept for 60 s.
 
 ### 4.3 Tab Odoo & Security
-- **Odoo addresses allowed to print**: a text box. Several addresses are separated by commas or semicolons (spaces and new lines also work). Hints: the example `https://ExampleCompany-testing.odoo.com, https://ExampleCompany.odoo.com`, "Copy it from the browser's address bar while the POS is open." and "EMPTY = every print request is refused."
+- **Odoo addresses allowed to print**: a text box. Several addresses are separated by commas or semicolons (spaces and new lines also work). Hints: the example `https://ExampleCompany-testing.odoo.com, https://ExampleCompany.odoo.com`, "Copy it from the browser's address bar while Odoo is open." and "EMPTY = every print request is refused." The hints stand above the box.
   - Every address is reduced to `scheme://host[:port]` in lower case: a path such as `/odoo/pos` is dropped and `ExampleCompany.odoo.com` becomes `https://examplecompany.odoo.com`. Entries that are not web addresses are dropped with the warning "Ignored because they are not web addresses: …". After saving, the box shows the cleaned list.
 - **Server bridge**:
-  - **Mode**: `127.0.0.1` ("this cashier PC only (recommended)") or `0.0.0.0` ("also from other PCs on the LAN");
+  - **Mode**: `127.0.0.1` ("this PC only (recommended)") or `0.0.0.0` ("also from other PCs on the LAN");
   - **Port**: 1–65535, default 443. If it is changed, `:port` must be added in the POS field ePos Printer and in Odoo Settings → Sales → Document Letterhead → "DmPOS Address", e.g. `https://127.0.0.1:8443`;
   - **HTTPS (required for Odoo Online)**.
 - **Sertifikat HTTPS**:
@@ -313,9 +313,9 @@ Box **Receipt printer connection**:
   - with `receipt_active` on, the field the chosen connection needs must be filled, otherwise "<field> is still empty for this connection type": COM → COM port; Windows (RAW or driver) → Windows printer; CUPS → CUPS queue; network → Network printer IP; file → Parallel port / file; IPP → IPP address; LPR → printer address; USB → Direct USB printer.
 
 ### 4.5 Tab Large Printer (large printer)
-- Title "Invoices, delivery notes and large POS receipts, continuous-form paper (e.g. Epson LX-310)." with two hints: where these are printed from in Odoo, and that layout, font size, paper height, margins and letterhead logo are set in Odoo (`dm_invoice_do_format` and Settings → Point of Sale → Large receipt layout) — DmPOS only forwards finished pages.
+- Title "Invoices, delivery slips, quotations, sales and purchase documents, and large POS receipts, on continuous-form paper (e.g. Epson LX-310)." with two hints: where these are printed from in Odoo, and that layout, font size, paper height, margins and letterhead logo are set in Odoo (`dm_invoice_do_format` and Settings → Point of Sale → Large receipt layout) — DmPOS only forwards finished pages.
 - Box **Printer**:
-  - **Enable large receipt printing on this PC** and the button **Search printers automatically…**;
+  - **Enable the large printer on this PC** and the button **Search printers automatically…**;
   - **Open the cash drawer through this printer** (default off). The hint says it is only for large printers that have a drawer socket (DK) and understand the ESC/POS drawer command; continuous-form printers such as LX-310 / LQ-310 have no socket and may print the command as strange characters; it does not work through a driver;
   - **Connection type** (9 types; "through the driver" is named "Windows printer through driver (text drawn by driver)");
   - **Windows / CUPS printer** (+ Refresh); **COM port** with Baud (9600, 19200, 4800, 2400, 38400) and Flow control; **Network** (host and port, also used by LPR); **Parallel port / file** (LX-310 on a parallel cable: LPT1); **IPP address** (e.g. `ipp://server:631/printers/LX310`); **LPR queue**; **Direct USB**.
@@ -382,7 +382,7 @@ Odoo Online pages use HTTPS, and a browser lets such a page call another address
   - for the current user: `certutil -user -addstore -f Root ca.pem`; Windows shows a "Security Warning" → **Yes** (the app waits up to 600 s);
   - for all Windows users (check box ticked): `certutil -addstore -f Root ca.pem` with Administrator rights (UAC prompt);
   - success: `ca_installed` = true in `state.json`, the running bridge restarts, and the message "Certificate created and installed. Close ALL Chrome/Edge windows, then open them again." (browsers read the certificate store only when they start).
-- **Replace CA…**: a confirmation with 3 steps; the bridge stops; a new limited CA is made and installed; the old CA is removed by its thumbprint (40 hexadecimal characters) from the user store and, with UAC, from the machine store; the bridge restarts; the message lists the removal notes and ends with "Close ALL Chrome/Edge windows, then open them again." Needed once for a CA made by the old stand-alone bridge (no name constraints), and whenever the CA key may have leaked.
+- **Replace CA…**: a confirmation with 3 steps; the bridge stops; a new limited CA is made and installed; the old CA is removed by its thumbprint (40 hexadecimal characters) from the user store and, with UAC, from the machine store; the bridge restarts; the message lists the removal notes and ends with "Close ALL Chrome/Edge windows, then open them again." Needed for a CA without name constraints, and whenever the CA key may have leaked.
 - **Destroying the CA key**: with `delete_ca_key_after_cert` = true (or the command `--delete-ca-key`), `ca-key.pem` is overwritten with zeros and deleted. After that no automatic renewal is possible: Checks warns from 30 days before the end, and the fix is **Replace CA**.
 
 ### 5.4 Who may print: checks on every request
@@ -403,11 +403,11 @@ Odoo Online pages use HTTPS, and a browser lets such a page call another address
 
 ### 5.5 Which printer gets a request
 After the checks, in this order:
-1. **Capability question**: a body of at most 512 bytes that is a JSON object with `"ask": "capabilities"`, on any address. Nothing is printed. Answer `{"success": true, "version": "1.12.1", "capabilities": {"logo_big": …, "logo_small": …, "laser": …}}`:
+1. **Capability question**: a body of at most 512 bytes that is a JSON object with `"ask": "capabilities"`, on any address. Nothing is printed. Answer `{"success": true, "version": "1.12.2", "capabilities": {"logo_big": …, "logo_small": …, "laser": …}}`:
    - `logo_big`: large printer active and able to print the logo (printer language ESC/P; IBM Proprinter with 9 pins; or through the Windows driver);
    - `logo_small`: small receipts active and the connection is not "through the Windows driver";
    - `laser`: laser printer active, printer chosen and usable on this PC (IPP, or Windows with PDFium and pywin32 present).
-   - The Odoo modules ask this before they send a logo or a PDF. An old DmPOS refuses the question without printing, which the modules read as "not capable".
+   - The Odoo modules ask this before they send a logo or a PDF. A DmPOS that does not know the question refuses it without printing, which the modules read as "not capable".
 2. Address `/dmpos/dotmatrix` → large printer (section 7).
 3. Address `/dmpos/laser` → laser printer (section 8).
 4. A body that does not start with `{` → Odoo's ePOS XML → small printer and cash drawer (section 6.1).
@@ -427,8 +427,8 @@ Decision steps:
 1. The XML cannot be read: with small receipts off → refused as in step 2; otherwise `success="false"`, code `DeviceNotFound`.
 2. Small receipts off (`receipt_active` = false) and the request holds something to print, or holds no drawer pulse → `DeviceNotFound` (log "REFUSED: small receipt request, but small receipt printing is not enabled on this PC …"). A request with only drawer pulses goes on (the drawer may hang on the large printer).
 3. No known element → `success="true"`.
-4. **Duplicate guard** (only for requests with a receipt image): the SHA-256 of the whole request is compared with the receipts printed in the last `duplicate_window_seconds` (60 s). Same → not printed; answer `success="false"` with code `DMPOS_RECEIPT_DOUBLE_<seconds until it may be printed again>` (`dm_receipt` 19.0.21.4 and newer shows "Receipt not printed again"). A receipt is remembered only **after** it printed successfully (at most 64 are remembered), so a failed print can be repeated at once. This guards against Odoo sending a receipt again after waiting too long (the TM-U220 is slow) and against a lower layer resending the same data after a USB reconnect. Requests without a receipt image (e.g. only a drawer pulse) are never treated as duplicates; a duplicate receipt is skipped as a whole, including a drawer pulse inside it.
-5. Drawer limit: more than 6 pulses within a minute → the pulses are dropped (log "Cash drawer pulse REFUSED: exceeds the limit of 6 times per minute."); a request with only pulses is then still answered "true" (as before 1.10).
+4. **Duplicate guard** (only for requests with a receipt image): the SHA-256 of the whole request is compared with the receipts printed in the last `duplicate_window_seconds` (60 s). Same → not printed; answer `success="false"` with code `DMPOS_RECEIPT_DOUBLE_<seconds until it may be printed again>` (`dm_receipt` shows "Receipt not reprinted"). A receipt is remembered only **after** it printed successfully (at most 64 are remembered), so a failed print can be repeated at once. This guards against Odoo sending a receipt again after waiting too long (the TM-U220 is slow) and against a lower layer resending the same data after a USB reconnect. Requests without a receipt image (e.g. only a drawer pulse) are never treated as duplicates; a duplicate receipt is skipped as a whole, including a drawer pulse inside it.
+5. Drawer limit: more than 6 pulses within a minute → the pulses are dropped (log "Cash drawer pulse REFUSED: exceeds the limit of 6 times per minute."); a request with only pulses is then still answered "true".
 6. Where the drawer opens: on the small printer when `receipt_active` and `receipt_drawer` are on; on the large printer when `dotmatrix_active` and `dotmatrix_drawer` are on (both is possible). Neither → log "Cash drawer NOT opened: …"; a request with only pulses is answered `DeviceNotFound`.
 7. Printing: the receipt image(s), the cut and the small-printer pulse go to the small printer as one job. The large-printer pulse is sent separately as the bytes `1B 70 00 32 32` (pin 2) or `1B 70 01 32 32` (pin 5), directly and never through a driver; `cashdraw_pin` must be 2 or 5.
 8. Answer: with a receipt → the result of the small printer; only pulses → true when a drawer opened (or the pulses were dropped by the limit), otherwise `DeviceNotFound`.
@@ -452,7 +452,7 @@ Through the Windows driver (`win32gdi`): the image is decoded, trimmed and hande
 - Right after an emergency stop, new jobs are thrown away for a short time ("Print request thrown away: printing was just stopped.").
 
 ### 6.4 Text receipts (text mode of `dm_receipt`)
-Request: `POST` to any address except the two special ones, with JSON that starts with `{` and holds `"dmpos_text": 2` (format 1, with Indonesian names, was used up to DmPOS 1.11.1 and is refused). Fields:
+Request: `POST` to any address except the two special ones, with JSON that starts with `{` and holds `"dmpos_text": 2` (any other format is refused). Fields:
 
 | Field | Content |
 |---|---|
@@ -490,7 +490,7 @@ Answers (JSON):
 | Case | Answer |
 |---|---|
 | Printed | 200 `{"success": true}` |
-| Same receipt within 60 s | 200 `{"success": true, "double": true, "remainder_seconds": n}` (true on purpose: an older `dm_receipt` would otherwise reprint it as an image) |
+| Same receipt within 60 s | 200 `{"success": true, "double": true, "remainder_seconds": n}` (true on purpose: a `dm_receipt` that does not read `double` would otherwise reprint it as an image) |
 | Invalid data | 400 `{"success": false, "error": "…"}`, e.g. "damaged text receipt JSON: …", "not a <APP_NAME> text receipt request", "too many items (max 400)", logo errors |
 | Connection "through the Windows driver" | 400 ("a printer through its driver (win32gdi) only prints images …"), so `dm_receipt` prints the same receipt as an image |
 | Printer error | 200 `{"success": false, "error": "printer"}` |
@@ -551,8 +551,6 @@ The message says "Stop command sent." or "No receipt from this app was printing,
 | Every page | `margin_upper` × CR LF, the lines (bold parts between `ESC E` and `ESC F`) each ending with CR LF, then `FF` | Same | Characters, CR LF and `FF` only: no bold, no logo; page length and character size are the printer's own settings |
 | End | `DC2` + `ESC F` (+ `ESC U 0` when text was one direction) | Same | Nothing |
 | Logo | Yes (9 or 24 pins) | Only with 9 pins | No |
-
-Without a logo, the ESC/P data is exactly the same as in version 1.8.1.
 
 ### 7.3 Letterhead logo (request version 3)
 - `logo` = `{line 0–20, column, width 2–40, height 1–6, w, h, gray}`: a box of `width` characters × `height` lines that starts at line `line` and character `column` **on every page**; `gray` = base64 of w × h grey bytes (0 black – 255 white) drawn at 240 dots per inch.
@@ -638,7 +636,7 @@ The search runs four parts in parallel, with a limit of about 6 s (plus 2.5 s):
 - **Certificates** renew themselves (section 5.3).
 
 ## 11. Command-line tools of the engine
-The engine file can also run on its own from the source folder, e.g. `python app\odoo_epos_bridge.py --doctor`. Without an option it runs the print server in the console (the old stand-alone way). These options are not used by the installed app, whose buttons call the same functions.
+The engine file can also run on its own from the source folder, e.g. `python app\odoo_epos_bridge.py --doctor`. Without an option it runs the print server in the console. These options are not used by the installed app, whose buttons call the same functions.
 
 | Option | What it does |
 |---|---|
@@ -653,12 +651,12 @@ The engine file can also run on its own from the source folder, e.g. `python app
 | `--delete-ca-key` | Destroy `ca-key.pem` |
 | `--reset-printer` | Reset the printer |
 | `--test-text` | Text-mode width test |
-| `--replace-ca` | Replace an old CA and remove the old one with `certutil -delstore Root <thumbprint>` |
+| `--replace-ca` | Replace the CA and remove the replaced one with `certutil -delstore Root <thumbprint>` |
 | `--search-printers` | Automatic printer search |
 | `--printer-status` | Printer status without printing |
 
 ## 12. Building the program and the installer
-Needed once on one Windows 10 / 11 64-bit PC (not the cashier PC): internet, about 1 GB free disk, **Python 3.12** (`py install 3.12`, with tkinter) and **Inno Setup 7** (or 6.3 and newer). No Visual Studio, C compiler or Node.js. Download or clone this repository to a short folder such as `C:\src\DmPOS` (not a OneDrive, Desktop or Documents folder, because synchronisation can lock files during the build).
+Needed once on one Windows 10 / 11 64-bit PC (not needed on the PCs that print): internet, about 1 GB free disk, **Python 3.12** (`py install 3.12`, with tkinter) and **Inno Setup 7** (or 6.3 and newer). No Visual Studio, C compiler or Node.js. Download or clone this repository to a short folder such as `C:\src\DmPOS` (not a OneDrive, Desktop or Documents folder, because synchronisation can lock files during the build).
 
 ### 12.1 `build.bat`
 1. Checks that `py` and Python 3.12 exist (other versions are refused: the fixed library versions were tested with 3.12).
@@ -669,9 +667,9 @@ Needed once on one Windows 10 / 11 64-bit PC (not the cashier PC): internet, abo
 - When called by `build-installer.bat` (environment variable `DMPOS_WITHOUT_PAUSE`), it does not wait for a key press.
 
 ### 12.2 `DmPOS.spec` (PyInstaller)
-- Entry `app/main.py`; one **folder**, no single-file mode and no UPX compression (since 1.9): self-extracting programs are what antivirus programs suspect most. Code signing (optional) is added by `build-installer.bat`.
+- Entry `app/main.py`; one **folder**, no single-file mode and no UPX compression: self-extracting programs are what antivirus programs suspect most. Code signing (optional) is added by `build-installer.bat`.
 - Program name `DmPOS`, no console window, icon `app\assets\dmpos.ico`.
-- Version information built from `app/paths.py`: file and product version = `APP_VERSION` + ".0", CompanyName "denyz427", FileDescription "<APP_NAME> - Bridge between the cashier printers and Odoo POS", InternalName "DmPOS", OriginalFilename "<APP_NAME>.exe", ProductName `APP_NAME`, language 1033 / 1200.
+- Version information built from `app/paths.py`: file and product version = `APP_VERSION` + ".0", CompanyName "denyz427", FileDescription "<APP_NAME> - Bridge between Odoo and the printers of this PC", InternalName "DmPOS", OriginalFilename "<APP_NAME>.exe", ProductName `APP_NAME`, language 1033 / 1200.
 - Data files: `app\assets` (as `assets`), the data files of `escpos` (capabilities.json), `pypdfium2` and `pypdfium2_raw`; binaries: the PDFium library of `pypdfium2_raw`.
 - Hidden imports: all submodules of `escpos` and `pypdfium2`, `serial.tools.list_ports`, `win32print`, `win32api`, `win32con`, `win32ui`, `pywintypes`. Excluded: `matplotlib`, `scipy`, `pandas`, `IPython`, `pytest`.
 
@@ -679,32 +677,32 @@ Needed once on one Windows 10 / 11 64-bit PC (not the cashier PC): internet, abo
 1. Runs `build.bat`; stops if it fails or `dist\DmPOS\DmPOS.exe` is missing.
 2. Optional code signing of `DmPOS.exe` (and later of the installer): only when one of these is set before starting: `DMPOS_SIGN_SHA1` (thumbprint of a certificate installed in Windows or on a USB token), or `DMPOS_SIGN_PFX` + `DMPOS_SIGN_PASS`. It uses `signtool` from the Windows SDK: `signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 …`. Without them: "No code signing: <file>".
 3. Finds `ISCC.exe` in this order: the variable `ISCC`; Inno Setup 7 in Program Files, in the user's `AppData\Local\Programs` and in Program Files (x86); Inno Setup 6 in Program Files (x86) and in the user's `AppData\Local\Programs`; `where ISCC.exe`. Then it compiles `installer\DmPOS.iss`.
-4. Writes the SHA-256 of `installer_output\DmPOS-Setup-<version>.exe` (e.g. `DmPOS-Setup-1.12.1.0.exe`) into `<file>.sha256.txt` and shows it. The SHA-256 should be sent separately from the installer (e.g. by message), so the cashier PC can check the file before installing: `certutil -hashfile DmPOS-Setup-….exe SHA256`.
+4. Writes the SHA-256 of `installer_output\DmPOS-Setup-<version>.exe` (e.g. `DmPOS-Setup-1.12.2.0.exe`) into `<file>.sha256.txt` and shows it. The SHA-256 should be sent separately from the installer (e.g. by message), so each PC that prints can check the file before installing: `certutil -hashfile DmPOS-Setup-….exe SHA256`.
 
 ### 12.4 The installer (`installer\DmPOS.iss`)
 - Refuses to compile when `dist\DmPOS\DmPOS.exe` is missing. Version and name are read from `DmPOS.exe` (so they always match the app); the installed program is named `<APP_NAME>.exe`.
 - `[Setup]`: the fixed `AppId`; publisher "denyz427"; folder `{autopf}\DmPOS` (C:\Program Files\DmPOS); Start Menu group = app name, no group page; Administrator rights; 64-bit only (`x64compatible`); Windows 10 or newer; output `installer_output\DmPOS-Setup-<version>`; `lzma2/max` solid compression; modern wizard; `AppMutex=DmPOS_Running_Mutex` with `CloseApplications=yes` and `RestartApplications=no` (installer and uninstaller ask to close a running DmPOS); English language.
 - `[Tasks]`: optional desktop shortcut.
-- `[InstallDelete]` (before copying): the old `_internal` folder; old shortcuts named "DmPOS", "Panduan Pemakaian DmPOS", "DmPOS Odoo Printer Bridge", "Panduan Pemakaian DmPOS Odoo Printer Bridge" and "Panduan Pemakaian <APP_NAME>" (Start Menu and Desktop); the old program file `DmPOS.exe`; the old guide `dokumen\PANDUAN-PEMAKAIAN-DmPOS.html` (renamed in 1.11.1).
+- `[InstallDelete]` (before copying): the installed `_internal` folder, and a program file `DmPOS.exe` (the build name) in the program folder.
 - `[Files]`: everything in `dist\DmPOS` except `DmPOS.exe`, then `DmPOS.exe` installed as `<APP_NAME>.exe`, and `docs\DmPOS-USER-GUIDE.html` into `{app}\docs`.
 - `[Icons]`: Start Menu shortcuts "<APP_NAME>" and "User Guide <APP_NAME>"; Desktop shortcut when chosen.
 - `[Run]`: "Launch" at the end, started **as the normal user** (`runasoriginaluser`), not as Administrator, so settings and autostart land in the cashier's own account.
 - `[UninstallDelete]`: `{userappdata}\DmPOS\cache`. Settings and certificates stay.
 - `[Code]`:
-  - after installing: when the autostart value `DmPOS` points into the program folder but to another `.exe` (old name), it is rewritten to `"<new exe>" --autostart` (also in silent installs); when it points to a copy somewhere else (e.g. `C:\DmPOS`), a message (not in silent installs) explains how to fix it (untick and tick the autostart box in tab Status);
+  - after installing: when the autostart value `DmPOS` points into the program folder but to another `.exe` (another name), it is rewritten to `"<installed exe>" --autostart` (also in silent installs); when it points to a copy somewhere else (e.g. `C:\DmPOS`), a message (not in silent installs) explains how to fix it (untick and tick the autostart box in tab Status);
   - after uninstalling: the autostart value is deleted if it points into the removed folder.
 
 ### 12.5 A new version
 1. Raise `APP_VERSION` in `app\paths.py` — the only place.
 2. Double-click `build-installer.bat`.
-3. Install the new installer on top of the old version; settings and certificates stay.
-- To rename the app: change `APP_NAME` / `APP_TITLE` in `app\paths.py`, add `[InstallDelete]` lines for the shortcuts and `.exe` with the previous name, update the "App name" paragraph of the user guide and rebuild its HTML. The Odoo modules (`dm_receipt`, `dm_invoice_do_format`) have their own texts that mention DmPOS; those do not change with the app name. **Never change the `AppId`**: Windows would see a different app and keep two of them.
+3. Install the new installer on top of the installed version; settings and certificates stay.
+- To rename the app: change `APP_NAME` / `APP_TITLE` in `app\paths.py`, add `[InstallDelete]` lines for the shortcuts and `.exe` with the replaced name, update the "App name" paragraph of the user guide and rebuild its HTML. The Odoo modules (`dm_receipt`, `dm_invoice_do_format`) have their own texts that mention DmPOS; those do not change with the app name. **Never change the `AppId`**: Windows would see a different app and keep two of them.
 - Every 6–12 months: raise the library versions one by one (especially `cryptography`), run `run-tests.bat`, build a new installer; update Inno Setup. Before Python 3.12 loses security support (according to Python's release schedule around October 2028), move the build to a newer Python and run all tests; the finished program keeps working, only building new versions is affected.
 
 ## 13. Installing, first setup, updating, removing
 - **Installing**: check the SHA-256; run the installer ("Windows protected your PC" for an unsigned installer → **More info → Run anyway**; UAC → **Yes**); optionally a desktop shortcut; DmPOS opens at the end.
 - **First setup** — follow the Checks panel; the order the user guide recommends:
-  1. **Printer**: tab Small Receipts — Connection type "COM port / serial / Bluetooth", COM port `COM3`, profile `TM-U220B` (already the defaults of a new install); otherwise **Refresh** or **Search printers automatically…**; **Save**.
+  1. **Printer**: tab Small Receipts — Connection type "COM port / serial / Bluetooth", COM port `COM3`, profile `TM-U220B` (a new install starts with "Windows printer (RAW)": choose the COM type, or **Search printers automatically…**); **Save**.
   2. **Odoo address**: tab Odoo & Security — the shop's Odoo addresses (new installs start with `https://ExampleCompany-testing.odoo.com, https://ExampleCompany.odoo.com`); **Save**.
   3. **Certificate**: **Create & install certificate** → "Security Warning" → **Yes**; close all Chrome / Edge windows and open them again.
   4. **Test print** in tab Small Receipts.
@@ -714,7 +712,7 @@ Needed once on one Windows 10 / 11 64-bit PC (not the cashier PC): internet, abo
   8. **Autostart**: tab Status → tick "Run … automatically when Windows starts".
   - DmPOS is ready when every Checks row shows ✔ (or – for a printer not used on this PC). The admin PC additionally sets up the large printer (tab Large Printer) and / or the laser printer, and "DmPOS Address" in Odoo if the port is not 443.
 - **Daily use**: never close DmPOS while the shop is open (minimise it); back up `%APPDATA%\DmPOS` every 6–12 months; after every Odoo upgrade print one test receipt; look at the Checks panel once a month.
-- **Updating**: run the new installer over the old one; close DmPOS when asked; settings stay.
+- **Updating**: run the new installer over the installed one; close DmPOS when asked; settings stay.
 - **Removing**: close DmPOS (× → Yes), Settings → Apps → DmPOS → Uninstall. On purpose **not** removed: the data folder `%APPDATA%\DmPOS`, the CA "Odoo ePOS Bridge Local CA" in Windows (remove it by hand with `certmgr.msc` → Trusted Root Certification Authorities → Certificates), the Odoo modules, and the Windows printers (DmPOS never installs, changes or removes Windows printers).
 - **Coming from the old stand-alone bridge**: tab Odoo & Security → **Import from the old bridge folder…**, remove the old autostart (button on tab Status), and press **Replace CA** once if Checks reports an old unconstrained CA.
 
@@ -723,13 +721,9 @@ Needed once on one Windows 10 / 11 64-bit PC (not the cashier PC): internet, abo
 - Image receipts on a 9-pin impact printer are slow (about 15–40 s per receipt, more with one-direction printing); text mode is much faster.
 - `cut_snug` has not been confirmed on the TM-U220B.
 - The ePOS protocol carries no secret token: a program that already runs on the same PC can print through DmPOS like Odoo. A PC infected with malware must be cleaned. The port must never be opened to the internet. A cashier's Odoo account should only have the right Point of Sale / User.
-- A browser may need the "local network access" permission for the POS site; if it was blocked: site settings → Local network access → Allow, then reload.
+- A browser may need the "local network access" permission for the Odoo site; if it was blocked: site settings → Local network access → Allow, then reload.
 - Windows-only parts: Windows printers (RAW and driver), USB direct, laser through Windows, certificate installation, autostart, emptying print queues and the Print Spooler restart.
 - Not tested automatically (no Windows in the test environment): compiling the installer, installing / updating / removing on a real Windows, and the Windows-only printer paths with real devices (driver, v4 / XPS driver, LPT, Bluetooth). These must be tested by hand (section 15.2).
-- Differences between the older guides and the code (the code is right):
-  - `BRIDGE-GUIDE.md` was written for the old stand-alone script v8: it says the CA lasts 25 years and uses `.bat` files and folder `C:\epos-bridge`; the current code makes a CA of 3650 days (10 years) and is set up from the window;
-  - the user guide still says (section 11e) to edit `views/dotmatrix_button.xml` for a port other than 443; since version 1.10 the Odoo setting "DmPOS Address" is used instead;
-  - the installer guide and the user guide name the module `dm_report_pay`; its features are now part of `dm_sales_report_per_brand`;
 
 ## 15. How to test after rebuilding
 
@@ -739,7 +733,7 @@ Needed once on one Windows 10 / 11 64-bit PC (not the cashier PC): internet, abo
 |---|---|
 | `test_runner.py` | Starting and stopping the bridge inside the app (the port is released); only one sleep watchdog; a busy port gives a message instead of a crash; a refused Odoo address appears in Checks without an "Allow" button and is accepted after it is saved; Reload restarts only when `config.json` changed; the watchdog restarts a crashed or silent server but not one stopped by the user; the health probe really sends HTTP; a damaged `config.json` is restored from the backup |
 | `test_security.py` | Empty address list refuses everything; foreign addresses refused, Odoo accepted; huge images, too little image data, `DOCTYPE` / `ENTITY` and too many actions refused; an idle TLS connection does not freeze the server; CA name constraints; a forged certificate for another site refused; LAN client list; old CA replaced; several Odoo addresses; printing can be stopped half-way; black threshold capped |
-| `test_text.py` | No text line wider than the paper; normal lines never change the font; large lines wrap at the large width; own titles and hidden columns; money never cut; two-line fallback; style bytes; HTTP text job; address check; invalid jobs; stopping; data made by the real JavaScript of `dm_receipt`; emergency stop reaches every queue; a stuck printer recovers; every path starts with a reset; settings from an older build are converted |
+| `test_text.py` | No text line wider than the paper; normal lines never change the font; large lines wrap at the large width; own titles and hidden columns; money never cut; two-line fallback; style bytes; HTTP text job; address check; invalid jobs; stopping; data made by the real JavaScript of `dm_receipt`; emergency stop reaches every queue; a stuck printer recovers; every path starts with a reset; Indonesian key names and values in `config.json` are read |
 | `test_dotmatrix.py` | Data contract from the Odoo module (fixtures); text from Odoo never becomes printer commands; unreasonable requests refused; activation, printer choice and double clicks; test page; HTTP; PCs without small receipts; no layout inside DmPOS; one direction only when chosen; drawer per printer; duplicate receipt reported to Odoo; large and laser printer active by default but neutral without a printer |
 | `test_printer_windows.py` | Windows printer list (with an imitation of win32print): connected network printers are listed; shared printers on known servers; a dead server does not block long; names typed by hand and in other letter case; the small printer as a Windows RAW printer; the large printer on a network Windows queue |
 | `test_connection.py` | Default serial path like the old escpos path; network IPv4 / name / IPv6 and text; a dead printer fails fast and retries really reopen; device file and LPT; CUPS one raw job per receipt; dot matrix over network / file / CUPS; ESC/POS status without printing; printer search; Windows XPS_PASS and driver; driver path refuses text cleanly; printer list cache |
@@ -757,11 +751,11 @@ All tests run without a printer (imitations catch the data). The fixtures `paylo
 5. Large printer: invoice, delivery note and sales order with and without logo, test page, double click; drawer through the large printer only on an ESC/POS printer with a drawer socket.
 6. Laser printer: PO / RFQ / vendor bill; test page (frame 1 cm from every edge); turn the laser printer off and check that Odoo falls back to the print dialog.
 7. Security: an Odoo address that is not in the list must be refused and listed in Checks; an empty list refuses everything; in LAN mode a PC outside `allowed_clients` is refused.
-8. Robustness: emergency stop during a long receipt; unplug and replug the printer; put the PC to sleep and wake it; damage `config.json` by hand and press Reload; two Windows users at the same time; an update over the previous version; uninstall (data and CA stay).
+8. Robustness: emergency stop during a long receipt; unplug and replug the printer; put the PC to sleep and wake it; damage `config.json` by hand and press Reload; two Windows users at the same time; an update over an installed version; uninstall (data and CA stay).
 
 ## 16. Notes for Odoo and Windows updates
 - After **every Odoo upgrade**: print one test receipt. For a major version (e.g. 19 → 20) check that the POS still has the field "ePos Printer" (`epson_printer_ip`) and still sends ePOS XML to `https://<address>/cgi-bin/epos/service.cgi`. If Odoo changes `pos_epson_printer`, adapt `parse_epos_request` and `epos_response` in `odoo_epos_bridge.py`.
 - The data contracts with the Odoo modules must be changed **together** on both sides: text receipt (`dmpos_text` 2, `dm_receipt` and `dm_sales_report_per_brand`), large printer (`dmpos_dotmatrix` 2 / 3 and the logo, `dm_invoice_do_format` and `dm_receipt`), laser PDF and the capability question (`dm_invoice_do_format`), the duplicate code `DMPOS_RECEIPT_DOUBLE_<n>` (`dm_receipt`, file `static/src/js/duplicate.js`). Update the fixtures in `tests\fixtures` with data made by the new module versions.
 - Possible effects of Odoo changes: the receipt layouts are DM's own templates, so Odoo's default receipt template does not matter; a changed order structure gives a simpler receipt with a warning box; a changed printing entry point makes text mode stop and receipts print as images like standard Odoo.
-- **Windows**: a COM port number can change after a driver update (Checks: "COM3 not found …" → Refresh / Search printers automatically → Save); Chrome / Edge may tighten access to `127.0.0.1` (allow local network access); an antivirus may quarantine the program (restore it; permanent fix: code signing). Windows 10 has received no security updates since 14 October 2025; DmPOS still runs there, but cashier PCs connected to the internet should use Windows 11.
+- **Windows**: a COM port number can change after a driver update (Checks: "COM3 not found …" → Refresh / Search printers automatically → Save); Chrome / Edge may tighten access to `127.0.0.1` (allow local network access); an antivirus may quarantine the program (restore it; permanent fix: code signing). Windows 10 has received no security updates since 14 October 2025; DmPOS still runs there, but PCs connected to the internet should use Windows 11.
 - The installed program carries its own Python and libraries, so updates of Python or other programs on the PC do not affect it.

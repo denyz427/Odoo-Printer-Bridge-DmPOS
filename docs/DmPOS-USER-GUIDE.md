@@ -6,156 +6,20 @@ connecting Odoo to printers. The same app is used on two kinds of PC:
 | PC | What DmPOS prints there | Guide sections |
 |---|---|---|
 | **Cashier PC** | POS receipts to an Epson TM-U220B on a COM port (replacing the IoT Box) | 1 – 10 |
-| **Admin PC** | Invoices and delivery notes to an Epson LX-310 dot matrix printer, with the printer's built-in font | [11](#11-invoices-and-delivery-notes-on-the-dot-matrix-printer-admin-pc) |
+| **Admin PC** | Invoices, delivery slips, quotations, sales orders and purchase documents to an Epson LX-310 dot matrix printer, with the printer's built-in font | [11](#11-invoices-and-delivery-notes-on-the-dot-matrix-printer-admin-pc) |
 | **Admin PC** | Purchase Order / RFQ / vendor bill PDFs straight to a laser / inkjet printer | [12](#12-laser-printer-purchase-document-pdfs) |
 
 One PC can do both if needed. Printing PDFs from Odoo still works
 as usual on any PC.
 
-**App name.** Since 1.10.0 DmPOS shows the name **DmPOS - Odoo
+**App name.** DmPOS shows the name **DmPOS - Odoo
 Printer Bridge** (window title: *denyz427's Odoo Printer Bridge*) in its window, the Start Menu,
 the Desktop, Apps & features, and the name of its program file (`DmPOS - Odoo Printer
-Bridge.exe`). Its folders are still named DmPOS (`C:\Program Files\DmPOS`,
-`%APPDATA%\DmPOS`), so this guide still calls it DmPOS. In quotes of on-screen text,
+Bridge.exe`). Its folders are named DmPOS (`C:\Program Files\DmPOS`,
+`%APPDATA%\DmPOS`), so this guide calls it DmPOS. In quotes of on-screen text,
 **…** stands for that app name.
 
-App version: 1.12.1
-
-**What is new in 1.12.1:** when a module sends a dot-matrix receipt without column titles, DmPOS now prints the
-English titles ID, Name, Qty, Price @ and Total (before: KD_BRG, NM_BRG, KTS, HARGA @ and JUMLAH). The current modules always
-send their own titles, so their printouts do not change. Nothing else changed: the modules that work with 1.12.0 work with 1.12.1.
-
-**What is new in 1.12.0:** the data that Odoo sends to DmPOS, and DmPOS's answers, now use English names
-(for example `title`, `page`, `style` instead of `judul`, `halaman`, `gaya`). Printouts do not change. Update the
-Odoo modules at the same time: `dm_receipt` 21.9.0, `dm_invoice_do_format` 3.80.0 and
-`dm_sales_report_per_brand` 3.34.2 or later. With an older module version (or these module versions with an older
-DmPOS) text receipts are printed as pictures instead, dot-matrix printing stops with an error and laser printing opens the browser print dialog.
-
-**What is new in 1.11.1:** the libraries inside DmPOS were updated to close security holes
-announced since 1.11.0: Pillow 13.0.0 (logo image processing), cryptography 50.0.2 (the DmPOS
-HTTPS certificates) and certifi 2026.10.23 (the list of trusted certificates). Usage and printouts
-do not change. The screens of DmPOS are now in English (tabs **Status**, **Odoo & Security**,
-**Small Receipts**, **Large Printer**, **Laser & Inkjet Printer**); this guide uses those names, also
-in the history notes below. The Start Menu shortcut of this guide is now **User Guide** ….
-
-**What is new in 1.11.0:**
-
-- **Two Windows users on one PC** (switching users without signing out, or Remote
-  Desktop). The second user used to get only the message *"DmPOS is already running"*,
-  although there was no DmPOS window on their screen. Now the second user's DmPOS
-  opens a small *waiting* window: printing from Odoo is still served by the first
-  user's DmPOS, and the second user's DmPOS **takes over automatically** when
-  the first one is closed (or its user signs out). So that the other user's browser
-  trusts the connection, install the certificate **for all Windows users** (tab
-  Odoo & Security, section HTTPS certificate) in every account that runs
-  DmPOS.
-
-**What is new in 1.10.0:**
-
-- The on-screen name **DmPOS - Odoo Printer Bridge** (formerly *DmPOS Odoo
-  Printer Bridge*). Shortcuts with the old name are replaced when updating.
-- Its program file now has the same name as the app, `DmPOS - Odoo Printer
-  Bridge.exe` (formerly `DmPOS.exe`, which is removed when updating). Shortcuts and autostart
-  are redirected automatically. Icons you pinned to the taskbar yourself from the old version must be
-  pinned again. With Mode `0.0.0.0` (also from other PCs), Windows Firewall may
-  ask for permission once more: choose **Allow**.
-- **Enable large receipt printing on this PC** and **Enable the laser printer on this PC**
-  are ticked by default. Every printout from Odoo still goes to its own printer. As long as
-  no printer is chosen, that route is not in use: Checks marks it **–**
-  (not a problem), Save still works, and PDFs are printed through the browser as usual.
-  PCs installed since 1.9.0 keep their own settings.
-- Closing DmPOS or pressing **Reload** while there are unsaved settings
-  asks **Save** / **Don't Save** / **Cancel**, like Microsoft Office
-  (see [7](#7-daily-use)). **Reload** also restarts the bridge when
-  `config.json` changed (e.g. changed in Notepad), so that change is used right away.
-- The **Allow** button in the Checks panel was removed for security: one click on **Yes** could
-  let a foreign site print and open the cash drawer. The Odoo address is now always typed
-  or pasted by the user in tab **Odoo & Security** ([3](#3-tab-status)).
-- **Cash drawer per printer**: the tick **Open the cash drawer through this printer** in tab **Small
-  Receipts** (ticked by default, the same as before) and tab **Large Printer** (not ticked by
-  default, only for large ESC/POS printers that have a drawer socket). See
-  [6b](#6b-large-receipt-per-pos-invoice-format-dot-matrix), part Cash drawer.
-- **Receipts that are not printed again are reported to Odoo**: a receipt identical to one
-  that was just printed is still not printed twice, but the cashier now sees the message
-  **Receipt not printed again** with the seconds left (needs `dm_receipt` 19.0.21.4).
-- **A DmPOS port other than 443** also for invoices, delivery notes and purchase document
-  PDFs: fill in **DmPOS Address** in Odoo, **Settings → Sales → Document Letterhead**
-  (`dm_invoice_do_format` 3.60; default `https://127.0.0.1`).
-- The mouse wheel over a choice (e.g. **Connection type**) or a number box (**Black
-  threshold**, **Characters per line**) no longer changes the content; the tab scrolls. The content
-  is still changed by clicking (the list or the number box arrows) or by typing.
-- **Laser & Inkjet Printer**: parts of a PDF page that would fall on the edge the
-  printer cannot print are shifted just enough (and only shrunk when larger than the
-  printable area). Pages that already fit are still printed at 100% as before.
-
-**What is new in 1.9.1:**
-
-- The on-screen name **DmPOS Odoo Printer Bridge**, window title *denyz427's Odoo
-  Printer Bridge* (see **App name** above). Old shortcuts named
-  *DmPOS* are replaced when updating. Settings, certificates and autostart do not change.
-- The tabs Small Printer, Large Printer and Laser Printer became Small Receipts,
-  Large Printer and Laser & Inkjet Printer.
-- **Enable small receipt printing on this PC** (formerly *This PC prints POS receipts*) is only
-  for small receipts. Large POS receipts, invoices and delivery notes only need **Enable
-  large receipt printing on this PC** (formerly *Enable large printer printing on this PC*). If
-  both are ticked, every printout from Odoo goes to its own printer automatically
-  ([6b](#6b-large-receipt-per-pos-invoice-format-dot-matrix)).
-- Tabs whose content is shorter than the window (e.g. **Laser & Inkjet Printer**) no
-  longer slide down and leave blank space at the top when the mouse wheel is turned.
-- **Search printers automatically…**: the buttons **Use for small receipts** / **Use for large
-  printer** (formerly *Use for POS receipts* / *Use for dot matrix*).
-
-**What is new in 1.9.0:**
-
-- New tabs: the order **Status, Odoo & Security, Small Printer, Large Printer,
-  Laser Printer**. *Small Printer* = the old Printer tab (POS receipts, roll paper),
-  *Large Printer* = the old Large Printer tab (invoices, delivery notes, large receipts,
-  continuous form). Existing settings do not change.
-- Every print setting says **applies to: text / image / both**.
-  The print direction can be chosen for text and images on both printers; the default is text
-  **two-way** and images **one-way** (the text data stays exactly the same as
-  1.8.1).
-- **Letterhead logo** from Odoo (modules `dm_invoice_do_format` 3.48, `dm_receipt`):
-  printed on the large printer and on small receipts. Odoo first asks whether DmPOS
-  can print it; an old DmPOS still prints as usual without a logo.
-- Large printer: **printer language** Epson ESC/P (default), IBM Proprinter, or
-  plain text (any printer), and the print head type 9 / 24 pins for the logo
-  ([11k](#11k-printer-language-print-direction-and-letterhead-logo)).
-- New connections for both printers: **IPP**, **LPR** and **Direct USB**
-  (without a Windows queue). The large printer can also go **through the Windows driver**.
-- Tab **Laser Printer**: purchase document PDFs from Odoo straight to any laser /
-  inkjet printer installed in Windows, or through IPP
-  ([section 12](#12-laser-printer-purchase-document-pdfs)).
-- Small printer: a list of **printer models** (python-escpos profiles) and the button
-  **Test settings**. Large printer: the test page shows the settings in use
-  and a test logo.
-- No more new temporary folder in `%TEMP%` every time DmPOS opens (the printer profile
-  cache is now one file in the data folder, removed on uninstall).
-
-**What is new in 1.8.1:**
-
-- Tab **Large Printer**: the option **Print text one-way** (not ticked by default) for
-  dot matrix printers whose line starts are not straight. Without the tick, the data
-  sent to the printer is exactly the same as 1.8.0
-  ([11j](#11j-dot-matrix-problems)).
-
-**What is new in 1.8.0:**
-
-- **The receipt layout is set in Odoo**, no longer in this app. The **Receipt
-  Layout** tab and the `dm_receipt.zip` maker were removed; DmPOS only prints. See
-  [section 6a](#6a-the-receipt-layout-is-set-in-odoo), including the warning for PCs
-  that still use an old DmPOS.
-- **Wider printer connections**: COM port (also Bluetooth), Windows printer,
-  Windows printer through driver, network printer (IPv4, IPv6, host name), LPT
-  parallel port, and CUPS. The buttons **Search printers automatically…** and **Check printer
-  status** (see [section 4](#4-tab-small-receipts)).
-- **Dot matrix** printers can also go through a COM port, LPT or the network, they no longer
-  have to go through a Windows queue ([section 11d](#11d-setting-up-dmpos-on-the-admin-pc)).
-- HTTPS certificates created by 1.8.0 contain the Subject/Authority Key Identifier
-  (RFC 5280), so they also pass the strict checks of Python 3.13 and newer.
-  Certificates already installed are still used.
-- The other Odoo modules (`dm_sales_report_per_brand`, `dm_pos_stock`,
-  `dm_invoice_do_format`) are still imported separately, as before.
+App version: 1.12.2
 
 ---
 
@@ -178,25 +42,24 @@ in the history notes below. The Start Menu shortcut of this guide is now **User 
 
 ## 1. Installing DmPOS
 
-What the cashier PC needs:
+What a PC that prints from Odoo needs:
 
 - Windows 10 or 11, 64-bit.
-- The **EPSON TM Virtual Port Driver**, with the TM-U220B printer on COM3
-  (already on the shop's cashier PC).
-- The installer file, for example `DmPOS-Setup-1.10.0.0.exe`, with its SHA-256 fingerprint (see 1a step 2).
+- Only on a cashier PC with the TM-U220B: the **EPSON TM Virtual Port Driver**, with the printer on COM3 (already on the shop's cashier PC).
+- The installer file, for example `DmPOS-Setup-1.12.2.0.exe`, with its SHA-256 fingerprint (see 1a step 2): download both from the [Releases page](https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest).
 - **No Python needed.**
 
 ### 1a. Installing
 
-1. Copy `DmPOS-Setup-1.10.0.0.exe` to the cashier PC (for example to the Desktop).
+1. Copy `DmPOS-Setup-1.12.2.0.exe` to the PC (for example to the Desktop).
 2. **Check that it is genuine** (recommended, 1 minute). Open Command Prompt and type
    (adjust the file location):
    ```
-   certutil -hashfile "%USERPROFILE%\Desktop\DmPOS-Setup-1.10.0.0.exe" SHA256
+   certutil -hashfile "%USERPROFILE%\Desktop\DmPOS-Setup-1.12.2.0.exe" SHA256
    ```
    The string of letters and digits shown must be **exactly the same** as the SHA-256 fingerprint
    written down when the installer was built. If it differs, the file is damaged or has been
-   changed: **do not install it**, ask for a new file.
+   changed: **do not install it**, download it again from the [Releases page](https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest).
 3. Double-click the installer file.
 4. If **Windows protected your PC** appears: click **More info → Run anyway**.
    It appears because the installer is not signed with a paid certificate;
@@ -215,16 +78,16 @@ in **Start Menu → User Guide …**.
 
 ### 1b. If this PC used the copy-the-folder version of DmPOS
 
-For example the old DmPOS is in `C:\DmPOS`.
+For example a copied DmPOS is in `C:\DmPOS`.
 
-1. Close the old DmPOS: the × button → **Yes**.
+1. Close that DmPOS: the × button → **Yes**.
 2. Install with the installer as in 1a. All settings, the calibration and the certificates
    stay in use, because they are stored in `%APPDATA%\DmPOS`, not in the program
    folder.
 3. If the installer shows the message *"The … autostart on this PC still points to an
-   old copy"*: in the new DmPOS, tab **Status**, **untick**
-   **Run … automatically when Windows starts**, then **tick it again**. The autostart now points to the new version.
-4. Delete the old folder `C:\DmPOS` and its old shortcut on the Desktop.
+   old copy"*: in the installed DmPOS, tab **Status**, **untick**
+   **Run … automatically when Windows starts**, then **tick it again**. The autostart then points to the installed DmPOS.
+4. Delete the folder `C:\DmPOS` and its shortcut on the Desktop.
 
 ### 1c. If this PC used the old Python bridge (black window)
 
@@ -243,14 +106,15 @@ For example the old DmPOS is in `C:\DmPOS`.
 Follow the **Checks** panel in tab **Status**. Every line marked **!**
 has a button that takes you to where it is fixed. The recommended order:
 
-1. **Printer.** Tab **Small Receipts**: **Connection type** *COM port / serial /
-   Bluetooth*, **COM port** `COM3`, **Printer model / profile** `TM-U220B` (the defaults are already
-   right for the shop). If the port differs, press **Refresh** or **Search printers
-   automatically…** (see [4b](#4b-search-printers-automatically)), then **Save**.
+1. **Printer.** Tab **Small Receipts**: **Connection type** is *Windows printer (RAW)* on a new
+   install: choose the printer under **Windows / CUPS printer**, or press **Search printers
+   automatically…** (see [4b](#4b-search-printers-automatically)). For a printer on a COM port (for
+   example the TM-U220B on the Epson virtual port) choose *COM port / serial / Bluetooth* and the
+   **COM port**. Then **Save**.
 2. **Odoo address.** Tab **Odoo & Security → Odoo addresses allowed to print**.
    The initial value on a new installation: `https://ExampleCompany-testing.odoo.com,
    https://ExampleCompany.odoo.com`. Several addresses are separated by **commas (,)** or **semicolons
-   (;)**; the address the POS on this PC opens must be in the list. Press
+   (;)**; the Odoo address this PC prints from (POS or back office) must be in the list. Press
    **Save**. As long as the list is empty, every print request is refused.
 3. **Certificate.** Tab **Odoo & Security → Create & install certificate**. Windows
    shows a **Security Warning** → **Yes**. Then **close all Chrome/Edge
@@ -278,7 +142,7 @@ is ready.
 |---|---|
 | The large text at the top | **● Bridge running** or stopped |
 | **Start** / **Stop** | Starts/stops the bridge |
-| **■ Stop Printing** (red) | The emergency button: stops all printing, including what piles up in the Windows queues |
+| **■ Stop Printing** (red) | The emergency button: stops the small receipt printer and empties every Windows print queue (also jobs of other programs). A large or laser printer connected without a Windows queue (COM port, LPT, network, IPP, LPR, direct USB) is not stopped by it |
 | ePos Printer address + **Copy** | What to enter in the ePos Printer field in Odoo |
 | **Run … automatically when Windows starts** | The app opens by itself (minimised) when the PC starts |
 | **Start the bridge automatically when the app opens** | Leave it ticked |
@@ -301,8 +165,8 @@ Small POS receipts, roll paper (e.g. Epson TM-U220).
 
 | Part | Content |
 |---|---|
-| **Enable small receipt printing on this PC** | Tick it if this PC prints small receipts, or opens the cash drawer through the small receipt printer. Large POS receipts, invoices and delivery notes only need the tick in tab **Large Printer** ([6b](#6b-large-receipt-per-pos-invoice-format-dot-matrix), [11d](#11d-setting-up-dmpos-on-the-admin-pc)). If both are ticked, every printout from Odoo goes to its own printer automatically |
-| **Open the cash drawer through this printer** | Ticked by default (since 1.10). A cash drawer plugged into the small receipt printer opens when Odoo asks for it (cash payment, cash in / out). Needs the tick above. Not ticked: **Test print** does not open the drawer either |
+| **Enable small receipt printing on this PC** | Tick it if this PC prints small receipts, or opens the cash drawer through the small receipt printer. Large POS receipts and dot-matrix documents (invoices, delivery slips, quotations, purchase documents) only need the tick in tab **Large Printer** ([6b](#6b-large-receipt-per-pos-invoice-format-dot-matrix), [11d](#11d-setting-up-dmpos-on-the-admin-pc)), laser PDFs the tick in tab **Laser & Inkjet Printer**. If both receipt printers are ticked, every printout from Odoo goes to its own printer automatically |
+| **Open the cash drawer through this printer** | Ticked by default. A cash drawer plugged into the small receipt printer opens when Odoo asks for it (cash payment, cash in / out). Needs the tick above. Not ticked: **Test print** does not open the drawer either |
 | **Receipt printer connection** | **Search printers automatically…** ([4b](#4b-search-printers-automatically)), **Check printer status** ([4c](#4c-check-printer-status)), **Connection type** (default: *COM port / serial / Bluetooth*) and the fields for that type ([4a](#4a-connection-type)). **Refresh** reads the list of ports and printers again |
 | **Paper and print result** | **Printer model / profile** (the list of models from python-escpos; TM-U220B for the TM-U220), **Print images one-way** (default; applies to images, also the receipt logo), **Print text one-way** (off by default; applies to text), **Black threshold** (150–190 recommended, at most 240), top/bottom space |
 | **Text mode (the printer's built-in font)** | Characters per line, characters per line (large size), font. **Test text mode**, **Reset printer** |
@@ -316,15 +180,15 @@ are ignored.
 
 | Connection type | For | Fields to fill in |
 |---|---|---|
-| **COM port / serial / Bluetooth** (default) | The TM-U220B through the EPSON TM Virtual Port (usually COM3), a serial or USB-serial cable, a Bluetooth printer (the outgoing COM port *Standard Serial over Bluetooth link*) | **COM port**. **COM port settings**: Baud, Data bits, Parity, Stop bits (default 9600, 8, N, 1). **Flow control** (default DSR/DTR) |
-| **Windows printer (RAW)** | Printers registered in Windows: USB, a shared printer `\\SERVER\Printer`, a network printer already added in Windows | **Windows / CUPS printer**: the name exactly as in Printers & scanners |
+| **COM port / serial / Bluetooth** | The TM-U220B through the EPSON TM Virtual Port (usually COM3), a serial or USB-serial cable, a Bluetooth printer (the outgoing COM port *Standard Serial over Bluetooth link*) | **COM port**. **COM port settings**: Baud, Data bits, Parity, Stop bits (default 9600, 8, N, 1). **Flow control** (default DSR/DTR) |
+| **Windows printer (RAW)** (default) | Printers registered in Windows: USB, a shared printer `\\SERVER\Printer`, a network printer already added in Windows | **Windows / CUPS printer**: the name exactly as in Printers & scanners |
 | **Windows printer through driver (image)** | Printers that do not understand ESC/POS (office printers, labels, PDF) | **Windows / CUPS printer**, **Receipt width (through driver, mm)**. See [4d](#4d-printer-through-driver-image) |
 | **Network printer (IP / host name, port 9100)** | A printer with a network card, directly without Windows | **Network printer**: IP (IPv4 or IPv6) or host name, **Port** (usually 9100), **Timeout (seconds)** (default 10, 1–120 allowed) |
 | **LPT parallel port / device file** | A printer on a parallel cable | **Parallel port / file**: `LPT1` (Linux: `/dev/usb/lp0`) |
 | **CUPS queue (Linux/macOS)** | DmPOS run from source on Linux/macOS | **Windows / CUPS printer**: the CUPS queue name. Sent as is through `lp -o raw` |
-| **IPP / IPPS** (since 1.9) | A network printer or print server that accepts IPP (port 631) | **IPP address**, e.g. `ipp://192.168.1.50/ipp/print` (also `ipps://`) |
-| **LPR / LPD** (since 1.9) | An older printer or print server (port 515) | The address in **Network printer**, **LPR queue** (e.g. `lp`, `raw`, `PASSTHRU`) and port |
-| **Direct USB (Windows USB printer driver)** (since 1.9) | A USB printer already installed in Windows, sent without a print queue | **Direct USB**: choose the device (button **Refresh**) |
+| **IPP / IPPS** | A network printer or print server that accepts IPP (port 631) | **IPP address**, e.g. `ipp://192.168.1.50/ipp/print` (also `ipps://`) |
+| **LPR / LPD** | An older printer or print server (port 515) | The address in **Network printer**, **LPR queue** (e.g. `lp`, `raw`, `PASSTHRU`) and port |
+| **Direct USB (Windows USB printer driver)** | A USB printer already installed in Windows, sent without a print queue | **Direct USB**: choose the device (button **Refresh**) |
 | **Direct USB (libusb)** | Rarely needed; needs the WinUSB driver | `usb_vendor_id` and `usb_product_id` in `config.json` |
 | **No printer (test)** | Trying it out without a printer | — |
 
@@ -361,7 +225,7 @@ are ignored.
    = most likely.
 4. Choose one line, then **Use for small receipts** (fills in tab Small Receipts and
    ticks **Enable small receipt printing on this PC**) or **Use for large
-   printer** (fills in tab Large Printer and ticks **Enable large receipt printing on this
+   printer** (fills in tab Large Printer and ticks **Enable the large printer on this
    PC**; only for Windows RAW printers, COM ports, network, LPT or
    CUPS).
 5. The inputs are not saved yet: press **Save**, then **Test print** (dot matrix:
@@ -440,7 +304,7 @@ can only be used as long as the PC/server that owns it is on and shares that pri
 | Part | Content |
 |---|---|
 | **Odoo addresses allowed to print** | One or more Odoo addresses of the shop, separated by commas or semicolons. Other sites are refused |
-| **Bridge server** | Mode (default `127.0.0.1` = this PC only) and port. **HTTPS is required** for Odoo Online. A port other than 443: add `:port` in the POS field **ePos Printer** and in Odoo **Settings → Sales → Document Letterhead → DmPOS Address** (e.g. `https://127.0.0.1:8443`; `dm_invoice_do_format` 3.60) |
+| **Server bridge** | Mode (default `127.0.0.1` = this PC only) and port. **HTTPS is required** for Odoo Online. A port other than 443: add `:port` in the POS field **ePos Printer** and in Odoo **Settings → Sales → Document Letterhead → DmPOS Address** (e.g. `https://127.0.0.1:8443`) |
 | **HTTPS certificate** | **Create & install certificate**; **Replace CA…** when the Checks panel asks for it |
 | **Moving from the old bridge (Python)** | **Import from the old bridge folder…** |
 | **Advanced** | **Open config.json** for advanced settings, then **Reload** (unsaved inputs are asked about first: **Save** / **Don't Save** / **Cancel**; the bridge is restarted if `config.json` changed) |
@@ -459,9 +323,9 @@ cards are handled by **Odoo modules** that are imported separately from this app
 | Module (name in Apps) | Its relation to DmPOS |
 |---|---|
 | POS Receipt Layout (`dm_receipt`) | Lays out the small and large receipts. **Its layout is set in Odoo** ([6a](#6a-the-receipt-layout-is-set-in-odoo)). In **text mode**, the module sends the receipt content to DmPOS and DmPOS prints it with the printer's font |
-| Sales Report per Brand (`dm_sales_report_per_brand`) | Its PDF reports are downloaded by the browser and printed through Windows. Its payment-detail slip from the POS can be sent to DmPOS and printed in text mode |
+| Sales Report Excel & PDF (`dm_sales_report_per_brand`) | Its PDF reports are downloaded by the browser and printed through Windows. Its payment-detail slip from the POS can be sent to DmPOS and printed in text mode |
 | POS Stock on Product Card (`dm_pos_stock`) | None |
-| Invoice Dot Matrix & PDF (`dm_invoice_do_format`) | The invoice/delivery note PDF format **and** the buttons **Print / Dot Matrix Preview**. The whole dot matrix layout is in this module (see [section 11](#11-invoices-and-delivery-notes-on-the-dot-matrix-printer-admin-pc)) |
+| Dot Matrix Invoice Print (`dm_invoice_do_format`) | Dot-matrix printing of invoices, delivery slips, quotations, sales orders and purchase documents (buttons such as **Print Invoice**, **Print Delivery Order**, **Print SO** and **Dot Matrix Preview**; see [section 11](#11-invoices-and-delivery-notes-on-the-dot-matrix-printer-admin-pc)), and purchase PDFs for the laser printer (**Print PO**, **Print RFQ**, **Print Bill**; see [section 12](#12-laser-printer-purchase-document-pdfs)). The whole dot matrix layout is in this module |
 
 - After changing **Characters per line** in tab Small Receipts, nothing needs
   changing in Odoo: DmPOS uses that number when printing.
@@ -471,12 +335,10 @@ cards are handled by **Odoo modules** that are imported separately from this app
 
 ### 6a. The receipt layout is set in Odoo
 
-Since DmPOS 1.8.0, the **Receipt Layout** tab and the `dm_receipt.zip` maker are no
-longer in this app. All receipt layout settings are in Odoo, per POS.
+All receipt layout settings are in Odoo, per POS.
 
-**Once only, for all PCs:** import the new `dm_receipt.zip` (the version
-that matches this DmPOS: see the table in the DmPOS README). The module is the folder `dm_receipt` of the repository *Odoo 19 Free Modules*: make the zip from
-that folder as its README describes, or download it from the Odoo Apps store. DmPOS itself no longer makes it.
+**Once only, for all PCs:** import the current `dm_receipt.zip`. The module is the folder `dm_receipt` of the repository *Odoo 19 Free Modules*: make the zip from
+that folder as its README describes, or download it from the Odoo Apps store.
 
 1. The bug icon (developer mode) → **Become Superuser**.
 2. **Apps → Import Module** → choose `dm_receipt.zip` (do **not** tick *Force
@@ -507,23 +369,8 @@ that folder as its README describes, or download it from the Odoo Apps store. Dm
 5. Reload the cashier screens that are open.
 
 - **The letterhead and footer** are always taken from the **Header** and **Footer** of that
-  POS (section Bills & Receipts). The old option *Write in this app* no longer
-  exists.
+  POS (section Bills & Receipts).
 - Changing the layout does **not need** a module re-import.
-- Settings that were changed in the old Receipt Layout tab **do not carry over**. The new
-  module starts from ExampleCompany's default receipt layout; set it again in the dialog if
-  needed.
-- The details of every setting are in `docs/DM-RECEIPT-GUIDE.html`.
-
-> **Warning for PCs that still use an old DmPOS.** PCs with DmPOS
-> 1.7.3 can still print with the new `dm_receipt` module, because DmPOS
-> only prints. But do **not** use the tab **Receipt Layout → Make
-> dm_receipt.zip** in the old DmPOS any more to make and import a zip. That old-style
-> module **replaces** the new module without a warning from Odoo: its layout
-> goes back to the old version, the buttons **Set up the small / large receipt layout** disappear, and
-> the saved settings are not used (but not deleted). Update all PCs
-> to 1.8.0. If it happened anyway, import the new `dm_receipt.zip` again: all settings
-> come back as before.
 
 ### 6b. Large receipt per POS (invoice format, dot matrix)
 
@@ -539,7 +386,7 @@ after `dm_receipt.zip` is imported ([6a](#6a-the-receipt-layout-is-set-in-odoo))
 
 **Requirements on that POS PC:** the POS field **ePos Printer** holds the DmPOS address, and
 the dot matrix printer is set up in the DmPOS **Large Printer** tab (tick **Enable
-large receipt printing on this PC**, a successful test print). The tick **Enable small receipt
+the large printer on this PC**, a successful test print). The tick **Enable small receipt
 printing on this PC** is not needed to print large receipts, but it is still
 needed if the cash drawer is plugged into the small receipt printer (see Cash drawer
 below). A PC that also prints small receipts (another POS) ticks both: every
@@ -554,7 +401,7 @@ receipt layout**):
 | Letterhead, middle column | **Customer**: name and address. **Not printed at all** when the transaction has no customer. An address contact without a name uses its parent's name |
 | Letterhead, right column | **RECEIPT NO.**, "No. &lt;number&gt;", the invoice number if any (option **Print Invoice No. when there is an invoice**), then Date, Due Date/Terms (if any), Cashier |
 | Date | The transaction date |
-| Due Date, Terms | **Only** when paid on credit (payment method Akun Pelanggan) **and** its invoice has a due date |
+| Due Date, Terms | **Only** when paid with a payment method of the type Customer Account **and** its invoice has a due date |
 | Cashier | The name of the cashier who served (replaces Sales) |
 | Table | No, Code, Product, Qty, UoM, Price, Disc%, Amount |
 | Closing (last page) | The amount in words across the paper, then 5 signature columns (Prepared By … Received By) with **TOTAL DISC.** (only when there is a discount) and **TOTAL** on the right. List Price (+VAT), Tax base and VAT can be switched on (TOTAL DISC. can be switched off) in **Set up the large receipt layout** |
@@ -567,12 +414,12 @@ TOTAL are only on the last page, so the other pages are full of items.
 
 **Cash drawer:** Odoo sends the open-drawer command through the receipt printer route (ePOS), just
 like a small receipt POS. DmPOS opens it through the printer(s) ticked **Open the cash
-drawer through this printer** (since 1.10):
+drawer through this printer**:
 
 - tab **Small Receipts** (ticked by default): a drawer on the DK port of the small receipt printer; needs
   **Enable small receipt printing on this PC**;
 - tab **Large Printer** (not ticked by default): only for large printers with ESC/POS commands
-  that have a drawer socket (e.g. POS slip printers); needs **Enable large receipt printing
+  that have a drawer socket (e.g. POS slip printers); needs **Enable the large printer
   on this PC**, and not possible through a driver. Continuous-form printers such as the LX-310 /
   LQ-310 have **no** drawer socket: for those printers the drawer code means another
   command (proportional font) and may print as strange characters, so leave it
@@ -608,15 +455,9 @@ the sale is not held up.
 
 ## 8. Updating and removing DmPOS
 
-**Updating:** run the installer of the new version over the old version. If DmPOS
+**Updating:** run the installer of the new version over the installed version. If DmPOS
 is open, the installer asks to close it first (the × button → **Yes**, then
 **OK** in the installer). Settings are not lost.
-
-**From 1.7.x to 1.8.0:** the printer settings, calibration and certificates stay
-in use. The **Receipt Layout** tab is gone; the receipt layout is now set in Odoo.
-Import the new `dm_receipt.zip` **once** in Odoo (valid for all PCs) and
-set up its layout there
-([6a](#6a-the-receipt-layout-is-set-in-odoo)).
 
 **Removing:**
 
@@ -663,27 +504,27 @@ still works; the receipt module (outside this app) may need an update.
 | The COM port number changes after a driver update | Checks panel: *"COM3 not found. Available ports: …"* | Tab Small Receipts → **Refresh** (or **Search printers automatically…**) → choose the port → **Save** |
 | The PC wakes from sleep, or the bridge gets stuck | The bridge is checked and restarted automatically | — |
 | Power cut while saving settings | The settings file is restored from the `.bak` backup automatically | — |
-| Chrome/Edge tighten access to `127.0.0.1` | The POS cannot print although Checks are all ✔ | Allow local network access (see the table in [section 10](#10-when-something-goes-wrong)) |
+| Chrome/Edge tighten access to `127.0.0.1` | Odoo cannot print (POS receipts, documents or PDFs) although Checks are all ✔ | Allow local network access (see the table in [section 10](#10-when-something-goes-wrong)) |
 | The antivirus quarantines DmPOS | The app is missing or does not open | Restore it from quarantine; permanent solution: code signing (installer guide) |
 
 DmPOS carries Python and all its libraries inside its program folder,
 so updates of Python or other programs on the PC do not affect it.
 
 **Windows 10** no longer gets security updates from Microsoft since
-14 October 2025. DmPOS still runs there, but a cashier PC connected
+14 October 2025. DmPOS still runs there, but a PC connected
 to the internet should use **Windows 11**.
 
 ### 9c. What protects the shop
 
 | Threat | Protection |
 |---|---|
-| Another site opened on the cashier PC tells the printer to print or open the cash drawer | Only the Odoo addresses in the list are served; an empty list = everything refused |
+| Another site opened on the PC tells the printer to print or open the cash drawer | Only the Odoo addresses in the list are served; an empty list = everything refused |
 | The DmPOS certificate is misused to fake a bank/email site | The certificate is only valid for local addresses (`127.0.0.1`, the local network) |
 | The program file is replaced by a malicious program | The program is installed in `C:\Program Files`, which cannot be changed without Administrator permission |
 | The installer file is damaged or changed on the way | Check the SHA-256 fingerprint before installing (1a step 2) |
 | Text from Odoo (item names, letterhead, address) contains hidden printer commands | Control characters are removed before printing, in text mode and dot matrix; tested automatically |
 
-What remains the shop's responsibility: a cashier PC already infected by a malicious
+What remains the shop's responsibility: a PC already infected by a malicious
 program must be cleaned (a malicious program in the same Windows account can read
 all DmPOS files), and the cashier's Odoo account should only have the right **Point of
 Sale / User**.
@@ -694,7 +535,7 @@ Sale / User**.
 |---|---|
 | Every month | Glance at the Checks panel: all ✔? |
 | Every 6–12 months | Copy the folder `%APPDATA%\DmPOS` to a flash drive |
-| Every 6–12 months | Ask for the latest installer (security libraries updated), check its SHA-256, install it over the old version |
+| Every 6–12 months | Download the latest installer from the [Releases page](https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest) (security libraries updated), check its SHA-256, install it over the installed version |
 
 ## 10. When something goes wrong
 
@@ -706,7 +547,7 @@ Sale / User**.
 | The window *"… is being run by another Windows user"* | The DmPOS of another Windows account is serving this PC. Leave that window: your DmPOS takes over automatically when that one is closed. The browser refuses the connection: install the certificate for all Windows users in that account |
 | Odoo: printer not connected | Tab Status: is the bridge running? Checks all ✔? Is the ePos Printer field in Odoo the same as the address in tab Status? |
 | Log: `REFUSED: allowed_origins is still EMPTY` | The Odoo address is not filled in yet. Copy the shop's Odoo address from the browser address bar, paste (or type) it in tab **Odoo & Security** → **Save** |
-| All ✔ but the POS cannot print | The browser's local network access permission was blocked. In the POS: the icon left of the address bar → **Site settings** → **Local network access** → **Allow** → reload |
+| All ✔ but Odoo cannot print (POS receipts, documents or PDFs) | The browser's local network access permission was blocked. In the Odoo tab: the icon left of the address bar → **Site settings** → **Local network access** → **Allow** → reload |
 | The printer prints pages of random characters | **■ Stop Printing**, then **Reset printer** |
 | The certificate is installed, the browser still refuses | Close **all** Chrome/Edge windows, including the one in the tray, and open them again |
 | Tab Small Receipts refuses to save: *"… is still empty for this connection type"* | Fill in the field the chosen **Connection type** uses ([4a](#4a-connection-type)), or choose another type |
@@ -714,14 +555,12 @@ Sale / User**.
 | An office, label or PDF printer prints blank pages or strange characters | That printer does not understand ESC/POS. Choose **Windows printer through driver (image)** ([4d](#4d-printer-through-driver-image)) |
 | Printer through driver: the cash drawer does not open, receipts are always images | That is how this type works ([4d](#4d-printer-through-driver-image)) |
 | *"Does not apply to a printer through its driver (win32gdi)"* | Test text mode, Reset printer and calibration are not used by this type. Use **Test print** |
-| The **Receipt Layout** tab is missing | It was removed in 1.8.0. The receipt layout is set in Odoo ([6a](#6a-the-receipt-layout-is-set-in-odoo)) |
 | Installer: the SHA-256 fingerprint differs | The file is damaged or changed. Do not install it; copy it again from its original source |
 | The app does not open at all | See `%APPDATA%\DmPOS\crash.log` |
-| The **Large Printer** tab is missing | A DmPOS version below 1.4.0. Install the latest installer over it |
 | Checks: **–** *Large printer not chosen yet* / *Laser printer not chosen yet* | Not a problem: this PC does not use that printer yet. Choose the printer if needed, or untick **Enable …** in that tab → **Save** to hide the line |
-| Odoo: **Receipt not printed again** (or *Printing failed* with the code `DMPOS_RECEIPT_DOUBLE_<number>`) | The same receipt was just printed; DmPOS does not print it twice (double receipt guard, 60 seconds; large receipts a few seconds). For a copy, print again after the seconds mentioned. Only the code without a message: import `dm_receipt` 19.0.21.4 |
-| The cash drawer does not open | Tab **Small Receipts**: **Enable small receipt printing on this PC** and **Open the cash drawer through this printer** ticked (or tab **Large Printer** for a large ESC/POS printer with a drawer socket). In Odoo: the POS configuration, Cash drawer ticked |
-| Invoices / delivery notes: *"DmPOS cannot be reached at https://…"* | DmPOS is not running, or the address / port in Odoo **Settings → Sales → Document Letterhead → DmPOS Address** differs from the DmPOS tab **Odoo & Security** |
+| Odoo: **Receipt not reprinted** (or *Printing failed* with the code `DMPOS_RECEIPT_DOUBLE_<number>`) | The same receipt was just printed; DmPOS does not print it twice (double receipt guard, 60 seconds; large receipts a few seconds). For a copy, print again after the seconds mentioned. Only the code without a message: import the current `dm_receipt` |
+| The cash drawer does not open | Tab **Small Receipts**: **Enable small receipt printing on this PC** and **Open the cash drawer through this printer** ticked (or tab **Large Printer** for a large ESC/POS printer with a drawer socket). In Odoo: Settings → Point of Sale → Connected Devices → ePos Printer → **Link Cashdrawer** ticked |
+| Dot-matrix documents (invoices, delivery slips, quotations, purchase documents): *"DmPOS cannot be reached at https://…"* | DmPOS is not running, or the address / port in Odoo **Settings → Sales → Document Letterhead → DmPOS Address** differs from the DmPOS tab **Odoo & Security** |
 
 ---
 
@@ -747,25 +586,22 @@ DmPOS on the SAME PC  ──►  check & clean  ──►  ESC/P  ──►  Eps
 - DmPOS is only a bridge: it checks the allowed Odoo addresses, removes control
   characters (text from Odoo cannot become a printer command), then sends the
   pages to the printer chosen in tab **Large Printer**.
-- The browser **always** contacts DmPOS on its own PC (`127.0.0.1`), just
-  like a POS in local mode. It does not use the IP of another PC.
+- With the default **DmPOS Address** (`https://127.0.0.1`), the browser contacts DmPOS on its own PC, just
+  like a POS in local mode. Another address in that setting sends every PC of that company to that address.
 - **No text is cut off**: long item names and addresses are wrapped per
   word without a line limit; number columns widen to fit their content; an item taller
   than the rest of the page continues on the next page. If it really does not fit
   (e.g. a table wider than the paper), printing stops with a clear message.
-- Text mode cannot print logos or barcodes. For those, still use the ordinary **Print**
-  (PDF) in Odoo.
+- Text mode prints only the letterhead logo ([11k](#11k-printer-language-print-direction-and-letterhead-logo)), no other pictures and no barcodes. For those, use Odoo's own PDF print.
 
 ### 11b. What you need
 
-- DmPOS **1.4.0 or newer** on the admin PC (**1.8.0** if the printer is
-  connected without a Windows queue).
 - An Epson LX-310 printer installed in Windows on the admin PC (USB or LPT), or
   connected directly through an LPT parallel port, a COM port or the network (print
   server, usually port 9100).
 - The Odoo module **`dm_invoice_do_format.zip`** (the folder `dm_invoice_do_format` of the repository
   *Odoo 19 Free Modules*, zipped as its README describes; technical name `dm_invoice_do_format`,
-  in the version that matches this DmPOS: see the table in the DmPOS README), imported **once** for all PCs.
+  in its current version), imported **once** for all PCs.
 - Continuous-form paper. The template default: 9.5 × 5.5 inch.
 
 ### 11c. Installing the LX-310 printer in Windows (once)
@@ -793,8 +629,8 @@ character does not fall on the left strip** ([11f](#11f-paper-position)).
    certificate** (Windows asks → **Yes**). Close all Chrome/Edge windows and
    open them again.
 3. Tab **Small Receipts**: **untick "Enable small receipt printing on this PC"** →
-   **Save**. Invoices, delivery notes and large receipts do not need it.
-4. Tab **Large Printer**: **Enable large receipt printing on this PC** (ticked by default), then
+   **Save**. Dot-matrix documents, laser PDFs and large receipts do not need it.
+4. Tab **Large Printer**: **Enable the large printer on this PC** (ticked by default), then
    **Search printers automatically…** ([4b](#4b-search-printers-automatically), choose the LX-310 →
    **Use for large printer**) or fill it in yourself as below, then
    **Save**. Those are all its settings; everything else is set in Odoo.
@@ -813,18 +649,14 @@ character does not fall on the left strip** ([11f](#11f-paper-position)).
 
 ### 11e. Installing the module in Odoo (once)
 
-1. If an old `dm_report_format` or `dm_printout_*` is still installed: **Apps** →
-   Uninstall it first.
-2. The bug icon (developer mode) → **Become Superuser**.
-3. **Apps → Import Module** → choose `dm_invoice_do_format.zip` → **Import**.
-4. Reload the Odoo page (F5).
-5. Open a customer invoice that is **Posted**: the buttons **Print Dot Matrix**
-   and **Dot Matrix Preview** appear. On deliveries (WH/OUT) the buttons appear as long as
-   their status is not Draft or Cancelled.
+1. The bug icon (developer mode) → **Become Superuser**.
+2. **Apps → Import Module** → choose `dm_invoice_do_format.zip` → **Import**.
+3. Reload the Odoo page (F5).
+4. Open a customer invoice that is **Posted**: the buttons **Print Invoice**
+   and **Dot Matrix Preview** appear. On deliveries (WH/OUT), receipts, internal transfers and dropships the buttons appear once the transfer is validated (Done); before that only when **Settings → Sales → Shipping → Print Delivery Order before validation** is ticked, and never when Cancelled.
 
-If DmPOS on the admin PC uses a port other than 443: inside the zip, open
-`views/dotmatrix_button.xml` and change `'https://127.0.0.1'` to for example
-`'https://127.0.0.1:8443'`, then import again.
+If DmPOS on the admin PC uses a port other than 443: fill in **DmPOS Address** in Odoo,
+**Settings → Sales → Document Letterhead** (for example `https://127.0.0.1:8443`).
 
 ### 11f. Paper position
 
@@ -843,14 +675,14 @@ If DmPOS on the admin PC uses a port other than 443: inside the zip, open
 
 ### 11g. Daily printing
 
-1. In Odoo, open an invoice (Posted) or a delivery (WH/OUT).
+1. In Odoo, open a posted invoice, a validated transfer (for example WH/OUT), a quotation or sales order, or a purchase document.
 2. **Dot Matrix Preview** (uses no paper): shows the arrangement of characters and
    lines exactly as it will be printed. Only the character shapes differ.
-3. **Print Dot Matrix**: the top right corner of Odoo shows *"Sent to the dot
+3. The print button of that document (**Print Invoice**, **Print Delivery Order**, **Print Quotation**, **Print SO**, …; purchase documents: the **Print** menu, items ending in *(Dot Matrix)*): the top right corner of Odoo shows *"Sent to the dot
    matrix printer (n pages)"*.
 
-- The first time on that PC, Chrome/Edge may ask about access to devices on
-  the local network: press **Allow**.
+- On each PC that prints from Odoo, Chrome/Edge may ask the first time about access to
+  devices on the local network: press **Allow**.
 - A double click within 5 seconds prints only once.
 - Long documents automatically become several pages: the letterhead and column titles are repeated;
   totals, the amount in words and the signatures only on the last page, always at the bottom;
@@ -861,8 +693,8 @@ If DmPOS on the admin PC uses a port other than 443: inside the zip, open
 
 ### 11h. Changing the layout in Odoo
 
-Everything is in two files inside `dm_invoice_do_format.zip`:
-`views/dotmatrix_invoice.xml` and `views/dotmatrix_dispatch_slip.xml`. A full
+The layouts are in four files inside `dm_invoice_do_format.zip`:
+`views/dotmatrix_invoice.xml`, `views/dotmatrix_dispatch_slip.xml`, `views/dotmatrix_quotation.xml` and `views/dotmatrix_purchase.xml`. A full
 explanation of every element is in the comment at the top of `dotmatrix_invoice.xml`.
 
 | What you want to change | Where |
@@ -885,7 +717,7 @@ explanation of every element is in the comment at the top of `dotmatrix_invoice.
 How to test a change: import the zip again → open an invoice → **Dot Matrix
 Preview**. Template errors (e.g. the number of `<cell>` differs from `<column>`)
 show as a message in Odoo, without wasting paper. The template can also be
-edited directly in **Settings → Technical → Views** (search `dm_invoice`), but
+edited directly in **Settings → Technical → User Interface → Views** (search `dm_invoice`), but
 such a change is overwritten when the zip is imported again.
 
 ### 11i. Safe to install and remove
@@ -894,16 +726,16 @@ such a change is overwritten when the zip is imported again.
   lock). As long as no large printer is chosen, its route is not used, and
   enabling it does not change small receipt printing. Removing DmPOS does not touch any Windows printer.
 - **Module `dm_invoice_do_format`**: no Python code. Besides templates and browser
-  code, since version 3 this module also contains lock rules for sales, invoices
+  code, this module also contains lock rules for sales, invoices
   and deliveries and some custom fields (`x_...`); uninstalling also deletes
-  those fields with their content (see the module description). The dot matrix reports do not appear
-  in the **Print** menu, so the PDF menu stays as usual. Uninstalling returns the
+  those fields with their content (see the module description). The dot matrix reports also appear
+  in the **Print** menu of invoices, vendor bills, quotations / sales orders and purchase orders; Odoo's own PDF reports stay in that menu as usual. Uninstalling returns the
   reports to Odoo's standard form.
 - Test it first on a **duplicate database** before using it in the production Odoo.
 
 ### 11k. Printer language, print direction and letterhead logo
 
-Since 1.9, tab **Large Printer** → box **Printer language and print direction**:
+Tab **Large Printer** → box **Printer language and print direction**:
 
 | Setting | Applies to | Content |
 |---|---|---|
@@ -913,7 +745,7 @@ Since 1.9, tab **Large Printer** → box **Printer language and print direction*
 | **Print images (letterhead logo) one-way** | image | On by default: the logo pieces line up |
 
 The **letterhead logo** is set in Odoo (Settings → Sales / Purchase → Document Letterhead →
-Letterhead per Warehouse). DmPOS prints it as an image next to the company
+**Set Letterhead and Footer per Warehouse**). DmPOS prints it as an image next to the company
 name, in two passes per text line, so the line spacing and page length
 stay the same. Odoo only sends the logo when DmPOS answers that it can print it:
 ESC/P 9 or 24 pins, IBM 9 pins, or through a driver. Plain text and IBM 24
@@ -931,31 +763,31 @@ driver (make it match the continuous-form paper).
 
 | Symptom | Cause and solution |
 |---|---|
-| *"DmPOS cannot be reached on this PC"* | DmPOS is not running yet, the certificate is not installed yet, or the browser's local network permission is blocked (the icon left of the address bar → **Site settings** → **Local network access** → **Allow**) |
-| *"DmPOS refused the request from …"* | The Odoo address is not in tab **Odoo & Security** yet: paste (or type) the address the message names in **Odoo addresses allowed to print** → **Save** |
-| *"printing on the large printer is not enabled"* | Tab **Large Printer** → tick **Enable large receipt printing on this PC** → **Save** |
+| *"DmPOS cannot be reached at https://…"* | DmPOS is not running yet, the certificate is not installed yet, or the browser's local network permission is blocked (the icon left of the address bar → **Site settings** → **Local network access** → **Allow**) |
+| *"DmPOS rejected the request from …"* | The Odoo address is not in tab **Odoo & Security** yet: paste (or type) the address the message names in **Odoo addresses allowed to print** → **Save** |
+| *"printing on the large printer is not enabled"* | Tab **Large Printer** → tick **Enable the large printer on this PC** → **Save** |
 | *"printer … does not exist in Windows"* | Tab **Large Printer** → **Refresh** → choose it again → **Save** |
 | *"large printer not chosen yet"* | Tab **Large Printer**: fill in the field for the chosen **Connection type** (printer, COM port, network address or LPT) → **Save** |
 | A message containing *"port COM…"*, *"LPT1: …"* or *"…:9100: …"* | Wrong port or address, the printer is off, or the port is used by another program. Check tab **Large Printer**, then **Print test page** |
-| *"old Odoo module version"* | Uninstall the old `dm_printout_*` modules, import the latest `dm_invoice_do_format.zip` |
-| *"The dot matrix layout cannot be made: the table does not fit …"* | The table is wider than the paper. In the template: `cpi="17"`, reduce `margin-left-mm`, or narrow other columns |
+| *"old Odoo module version"* | Import the current `dm_invoice_do_format.zip` |
+| *"The dot-matrix layout could not be composed: the table does not fit …"* | The table is wider than the paper. In the template: `cpi="17"`, reduce `margin-left-mm`, or narrow other columns |
 | *"… page too short …"* | Letterhead + closing are taller than the paper. Reduce the letterhead/closing content or use `lpi="8"` |
-| *"… line n has x cells, there are y columns"* | After editing the template: the number of `<cell>` differs from the number of `<column>` |
-| The buttons do not appear | The invoice is not Posted, it is not a customer invoice, the delivery is still Draft, or the module is not imported. Reload the page |
+| *"… row n has x cells, there are y columns"* | After editing the template: the number of `<cell>` differs from the number of `<column>` |
+| The buttons do not appear | The invoice or credit note is not Posted, it is not a customer document, the transfer is not validated yet (unless **Settings → Sales → Shipping → Print Delivery Order before validation** is ticked), or the module is not imported. Reload the page |
 | One blank sheet comes out between documents | `margin-bottom` is 0 or `height` is too small |
 | Strange characters / long pages full of symbols | The driver does not pass RAW on: use the Epson LX-310 driver or Generic / Text Only. Press **■ Stop Printing** to clear the queue |
-| Line starts are not straight: some lines shift to the right (differently per line or per printout), the numbers on the right run into the perforated strip, while the **Dot Matrix Preview** is straight and other printers print straight | The mechanics of that printer: the data sent is exactly the same for all printers. Reinstall the ribbon until it turns smoothly; make sure nothing blocks the print head; set the paper thickness lever; clean the print head rail; run the bidirectional adjustment (see the printer manual). If it persists: tab **Large Printer** → tick **Print text one-way** → **Save** (slower; only applies on that PC). If it still shifts: have the printer serviced |
+| Line starts are not straight: some lines shift to the right (differently per line or per printout), the numbers on the right run into the perforated strip, while the **Dot Matrix Preview** is straight and other printers print straight | The mechanics of that printer: the data sent is exactly the same for all printers. Reinstall the ribbon until it turns smoothly; make sure nothing blocks the print head; set the paper thickness lever; clean the print head rail; run the bidirectional adjustment (see the printer manual). If it persists: tab **Large Printer** → tick **Print text one-way** → **Save** (slower; only applies on the PC where it is ticked). If it still shifts: have the printer serviced |
 | Odoo says it succeeded, nothing is printed | The Windows printer queue is stuck/offline: open the LX-310 queue, delete stuck jobs, make sure it is *Online* |
 
 ---
 
 ## 12. Laser printer (purchase document PDFs)
 
-Since 1.9, the module `dm_invoice_do_format` 3.48 adds the buttons **Print PO** /
+The module `dm_invoice_do_format` adds the buttons **Print PO** /
 **Print RFQ** on Purchase Orders and **Print Bill** / **Print Bill without
-Payment** on vendor bills / credit notes. The order when a button is pressed:
+Payments** on vendor bills / credit notes. The order when a button is pressed:
 
-1. If DmPOS on that PC has the laser printer enabled and answers within 1.5
+1. If DmPOS on the PC where the button is pressed has the laser printer enabled and answers within 1.5
    seconds: the PDF is printed directly, without a dialog.
 2. If not: the browser opens the print dialog with the PDF already loaded (press
    **Print** / Enter).
@@ -972,9 +804,9 @@ Odoo's own PDF buttons and menus do not change.
 | **IPP directly** | A network printer that accepts PDF directly (most recent Epson / HP / Brother / Canon printers) | **IPP address**, e.g. `ipp://192.168.1.60/ipp/print` |
 
 Parts of a page that would fall on the edge the printer cannot print (usually 3–5
-mm) are shifted just enough, and only shrunk when the content is larger than the printable area
-(since 1.10). Pages that already fit are printed at 100% in the middle of the paper, as
-before; PDF margins and printer edges are not added up.
+mm) are shifted just enough, and only shrunk when the content is larger than the printable area.
+Pages that already fit are printed at 100% in the middle of the paper;
+PDF margins and printer edges are not added up.
 
 Press **Save**, then **Print test page**: the frame must be 1 cm from every
 edge of the A4 paper and not cut off. **Double click (seconds)**: the same PDF within

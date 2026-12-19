@@ -1,6 +1,6 @@
 # DmPOS - Odoo Printer Bridge
 
-DmPOS is a small Windows program for the cashier's PC. It receives print jobs from Odoo over a local HTTPS
+DmPOS is a small Windows program for every PC that prints from Odoo: a cashier's PC, an office PC, or both. It receives print jobs from Odoo over a local HTTPS
 connection and prints them:
 
 - **POS receipts** on ESC/POS receipt printers (USB, serial or network) or a Windows printer, and it opens the cash
@@ -9,6 +9,9 @@ connection and prints them:
 - **PDF documents** on a laser or inkjet printer through the Windows printer driver, without the print dialog.
 
 DmPOS never decides how a document looks: all layouts are made in Odoo.
+
+**Download:** the installer of the newest version is on the
+[Releases page](https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest), with its SHA-256 fingerprint.
 
 ## The problem it solves
 
@@ -40,15 +43,11 @@ Modules*; the third is a paid module of *Odoo 19 Paid Modules*, sold on the Odoo
 | Odoo module (name in Apps) | What it sends to DmPOS |
 |---|---|
 | POS Receipt Layout (`dm_receipt`) | Its own receipt layout, printed in the printer's text mode (sharp and fast on impact printers) or as a picture, and a large receipt on 9.5 × 5.5 inch continuous paper |
-| Invoice Dot Matrix & PDF (`dm_invoice_do_format`) | Quotations, invoices, delivery slips and purchase orders for the dot-matrix printer in its text mode, and purchase PDFs for the laser printer |
-| Sales Report per Brand (`dm_sales_report_per_brand`) | Payment-detail text slips from the POS |
+| Dot Matrix Invoice Print (`dm_invoice_do_format`) | Quotations, invoices, delivery slips and purchase orders for the dot-matrix printer in its text mode, and purchase PDFs for the laser printer |
+| Sales Report Excel & PDF (`dm_sales_report_per_brand`) | Payment-detail text slips from the POS |
 
-The two sides must match, because the modules send data that DmPOS reads by name.
-
-| DmPOS | Odoo modules |
-|---|---|
-| DmPOS 1.12.0 and 1.12.1 | `dm_receipt` 21.9.0 and later, `dm_invoice_do_format` 3.80.0 and later, `dm_sales_report_per_brand` 3.34.2 and later |
-| DmPOS 1.11.1 | `dm_receipt` 21.8.1, `dm_invoice_do_format` 3.79.0, `dm_sales_report_per_brand` 3.34.1 |
+The two sides must match, because the modules send data that DmPOS reads by name: use the current version of DmPOS
+with the current versions of the modules.
 
 ---
 
@@ -71,8 +70,6 @@ The two sides must match, because the modules send data that DmPOS reads by name
 | [`docs/DmPOS-USER-GUIDE.md`](docs/DmPOS-USER-GUIDE.md) | Users: installing, first setup, daily use, problems. Also installed with the program as HTML. |
 | [`BUILDING-THE-INSTALLER.md`](BUILDING-THE-INSTALLER.md) | Whoever builds the installer, step by step |
 | [`docs/TECHNICAL-OVERVIEW.md`](docs/TECHNICAL-OVERVIEW.md) | Developers: files, settings, the print server, connections, limits |
-| [`docs/DM-RECEIPT-GUIDE.md`](docs/DM-RECEIPT-GUIDE.md) | The receipt layout settings of the Odoo module `dm_receipt`, written for an older version of it |
-| [`docs/BRIDGE-GUIDE.md`](docs/BRIDGE-GUIDE.md) | The old stand-alone script this program grew from. History only: its file names and steps no longer apply. |
 
 ---
 
@@ -113,7 +110,7 @@ is written to `installer_output\`. Step-by-step instructions:
 - **POS receipts (standard Odoo, or POS Receipt Layout `dm_receipt`):** Settings > Point of Sale > *Connected
   Devices*: tick **ePos Printer** and enter `127.0.0.1` (add the port if DmPOS uses another one, e.g.
   `127.0.0.1:8443`).
-- **Dot matrix and PDF (Invoice Dot Matrix & PDF, `dm_invoice_do_format`):** Settings > Sales > *DmPOS Address*,
+- **Dot matrix and PDF (Dot Matrix Invoice Print, `dm_invoice_do_format`):** Settings > Sales > *DmPOS Address*,
   default `https://127.0.0.1`.
 
 ---

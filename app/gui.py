@@ -432,7 +432,8 @@ class App(tk.Tk):
         if self.runner.running:
             answer = messagebox.askyesnocancel(
                 paths.APP_NAME,
-                f"Closing {paths.APP_NAME} will STOP receipt printing.\n\n"
+                f"Closing {paths.APP_NAME} will STOP all printing through it on this PC: POS receipts, the cash "
+                "drawer, dot-matrix documents and direct PDF printing.\n\n"
                 "Yes = close and stop\nNo = just minimise (keeps printing)")
             if answer is None:
                 return
@@ -560,8 +561,9 @@ class App(tk.Tk):
             row=0, column=0, sticky="nw")
         ttk.Label(role, style="Hint.TLabel", wraplength=560, justify="left", text=(
             "Tick if this PC prints small receipts, or opens the cash drawer through the small receipt printer. Large "
-            "POS receipts, invoices and delivery notes only need the tick in tab Large Printer. If both are ticked, every "
-            "printout from Odoo goes to its own printer automatically.")).grid(row=0, column=1, sticky="w", padx=10)
+            "POS receipts and dot-matrix documents (invoices, delivery slips, quotations, purchase documents) only need "
+            "the tick in tab Large Printer, laser PDFs the tick in tab Laser & Inkjet Printer. If both receipt printers "
+            "are ticked, every printout from Odoo goes to its own printer automatically.")).grid(row=0, column=1, sticky="w", padx=10)
         ttk.Checkbutton(role, text="Open the cash drawer through this printer", variable=var("receipt_drawer", bool)).grid(
             row=1, column=0, sticky="nw", pady=(6, 0))
         ttk.Label(role, style="Hint.TLabel", wraplength=560, justify="left", text=(
@@ -1006,7 +1008,8 @@ class App(tk.Tk):
             value=dict(connection.FLOW_CONTROLS).get(str(cfg["dotmatrix_serial_flow"]), connection.FLOW_CONTROLS[0][1]))
         self.dv["dotmatrix_emulation"] = tk.StringVar(value=dict(dotmatrix.EMULATIONS)[dotmatrix.emulation(cfg)])
         self.dv["dotmatrix_needle"] = tk.StringVar(value=dict(dotmatrix.PINS)[dotmatrix.pins(cfg)])
-        ttk.Label(root, text="Invoices, delivery notes and large POS receipts, continuous-form paper (e.g. Epson LX-310).",
+        ttk.Label(root, text="Invoices, delivery slips, quotations, sales and purchase documents, and large POS "
+                  "receipts, on continuous-form paper (e.g. Epson LX-310).",
                   font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=12, pady=(10, 0))
         ttk.Label(root, wraplength=820, justify="left", text=(
             "Printed with the printer's built-in font. In Odoo: the buttons Print Invoice / Print Delivery Order / Print SO "
@@ -1022,7 +1025,7 @@ class App(tk.Tk):
         box.pack(fill="x", padx=10, pady=6)
         top_row = ttk.Frame(box)
         top_row.grid(row=0, column=0, columnspan=2, sticky="w", padx=8, pady=2)
-        ttk.Checkbutton(top_row, text="Enable large receipt printing on this PC",
+        ttk.Checkbutton(top_row, text="Enable the large printer on this PC",
                         variable=self.dv["dotmatrix_active"]).pack(side="left")
         ttk.Button(top_row, text="Search printers automatically…", command=lambda: self._search_printer("dotmatrix")).pack(
             side="left", padx=16)
@@ -1173,7 +1176,7 @@ class App(tk.Tk):
             messagebox.showerror(paths.APP_NAME, str(exc))
             return
         if not updates["dotmatrix_active"]:
-            messagebox.showerror(paths.APP_NAME, "Tick \"Enable large receipt printing on this PC\", then Save first.")
+            messagebox.showerror(paths.APP_NAME, "Tick \"Enable the large printer on this PC\", then Save first.")
             return
         self._save("Large Printer", updates)
         self._tool("trial_dotmatrix", "Printing the large printer test page", "Test page sent to the large printer.")
@@ -1286,14 +1289,15 @@ class App(tk.Tk):
 
         box = ttk.LabelFrame(root, text="Odoo addresses allowed to print", padding=8)
         box.pack(fill="x", padx=10, pady=(10, 6))
-        self.txt_origins = tk.Text(box, height=3, width=60, font=("Consolas", 10))
-        self.txt_origins.insert("1.0", ", ".join(bridge.normalize_allowed_origins(cfg)))
-        self.txt_origins.grid(row=0, column=0, sticky="w", padx=8)
-        ttk.Label(box, style="Hint.TLabel", wraplength=300, justify="left", text=(
+        ttk.Label(box, style="Hint.TLabel", wraplength=740, justify="left", text=(
             "One or more addresses, separated by commas (,) or semicolons (;), for example:\n"
             "https://ExampleCompany-testing.odoo.com, https://ExampleCompany.odoo.com\n"
-            "Copy it from the browser's address bar while the POS is open.\n"
-            "EMPTY = every print request is refused.")).grid(row=0, column=1, sticky="nw", padx=10)
+            "Copy it from the browser's address bar while Odoo is open.\n"
+            "EMPTY = every print request is refused.")).grid(row=0, column=0, sticky="w", padx=8, pady=(0, 4))
+        self.txt_origins = tk.Text(box, height=3, width=60, font=("Consolas", 10), wrap="word")
+        self.txt_origins.insert("1.0", ", ".join(bridge.normalize_allowed_origins(cfg)))
+        self.txt_origins.grid(row=1, column=0, sticky="ew", padx=8)
+        box.columnconfigure(0, weight=1)
 
         box = ttk.LabelFrame(root, text="Server bridge", padding=8)
         box.pack(fill="x", padx=10, pady=6)
@@ -1302,7 +1306,7 @@ class App(tk.Tk):
                    "use_tls": tk.BooleanVar(value=bool(cfg["use_tls"]))}
         self._row(box, 0, "Mode", ttk.Combobox(box, textvariable=self.ov["listen_host"], width=14,
                                                values=["127.0.0.1", "0.0.0.0"], state="readonly"),
-                  "127.0.0.1 = this cashier PC only (recommended) · 0.0.0.0 = also from other PCs on the LAN")
+                  "127.0.0.1 = this PC only (recommended) · 0.0.0.0 = also from other PCs on the LAN")
         self._row(box, 1, "Port", ttk.Entry(box, textvariable=self.ov["listen_port"], width=8),
                   "443 by default. Change it on a conflict, then add :port in the POS ePos Printer field and in Odoo: "
                   "Settings > Sales > Document Letterhead > DmPOS Address (e.g. https://127.0.0.1:8443)")

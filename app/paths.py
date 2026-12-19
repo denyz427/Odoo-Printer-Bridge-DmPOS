@@ -1,6 +1,6 @@
 """Name, version and file locations of DmPOS. To rename the app, change APP_NAME / APP_TITLE and rebuild.
 APP_NAME must be a valid Windows file name without { } , % (checked by tests/test_package.py); a new one renames
-the installed .exe, so add the old .exe name to the installer's [InstallDelete].
+the installed .exe, so add the replaced .exe name to the installer's [InstallDelete].
 Keep every other "DmPOS" name, or existing installs break: FOLDER_DATA, the install folder, dist\\DmPOS\\DmPOS.exe,
 the installer AppId/AppMutex, winutil.RUN_VALUE/APP_MUTEX_NAME, the /dmpos/* paths and dmpos_* markers of the Odoo
 modules, and the IPP/LPR job user name in connection.py."""
@@ -12,7 +12,7 @@ from pathlib import Path
 
 APP_NAME = "DmPOS - Odoo Printer Bridge"
 APP_TITLE = "denyz427's Odoo Printer Bridge"      # title of the app window
-APP_VERSION = "1.12.1"                         # also the version of DmPOS.exe and the installer (read by DmPOS.spec)
+APP_VERSION = "1.12.2"                         # also the version of DmPOS.exe and the installer (read by DmPOS.spec)
 FOLDER_DATA = "DmPOS"                        # never change: existing installs keep their data here
 
 

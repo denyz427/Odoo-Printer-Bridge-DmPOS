@@ -59,7 +59,7 @@ for %%F in (installer_output\DmPOS-Setup-*.exe) do (
     if errorlevel 1 ( pause & exit /b 1 )
 )
 
-rem SHA-256 lets the cashier PC check that the installer was not damaged or changed on the way.
+rem SHA-256 lets each PC check that the installer was not damaged or changed on the way.
 for %%F in (installer_output\DmPOS-Setup-*.exe) do (
     certutil -hashfile "%%F" SHA256 > "%%F.sha256.txt"
 )
@@ -71,7 +71,7 @@ echo.
 echo SHA-256 fingerprint (write it down or send it SEPARATELY from the installer file):
 for %%F in (installer_output\DmPOS-Setup-*.exe) do certutil -hashfile "%%F" SHA256 | findstr /v /c:"CertUtil" /c:"hash"
 echo.
-echo Copy only the installer file to the cashier PC, then double-click it.
+echo Copy only the installer file to each PC that prints from Odoo, then double-click it.
 pause
 exit /b 0
 

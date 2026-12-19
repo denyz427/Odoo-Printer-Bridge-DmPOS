@@ -123,7 +123,7 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
     "_6_file": "Windows parallel port: LPT1. Linux: /dev/usb/lp0.",
     "file_device": "/dev/usb/lp0",
 
-    "_6b_network_other": "Since 1.9. ipp: ipp_url e.g. ipp://192.168.1.50/ipp/print (also ipps://). "
+    "_6b_network_other": "ipp: ipp_url e.g. ipp://192.168.1.50/ipp/print (also ipps://). "
                          "lpr: printer_host + lpr_queue (port lpr_port, 515). usbprint: USB device path "
                          "from the Refresh button (built-in Windows USB printer driver, no queue).",
     "ipp_url": "",
@@ -158,7 +158,7 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
     "_9c_image": "content_full_width true = the receipt is widened to the full print width "
                   "(centred on the paper automatically), only active after calibration. "
                   "threshold_black 1-254: raise it if characters are thin/broken, "
-                  "lower it if characters clump. dither true = the old way.",
+                  "lower it if characters clump. dither true = Floyd-Steinberg dithering instead of the threshold.",
     "content_full_width": True,
     "threshold_black": 160,
     "dither": False,
@@ -171,15 +171,15 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
 
     "_9e_cut": "cut_snug true = the paper advances EXACTLY to the knife position and is then "
                   "cut (GS V 66 0), without extra blank space below the receipt. "
-                  "false = the old way: advance 6 lines first, then cut.",
+                  "false = advance 6 lines first, then cut.",
     "cut_snug": False,
 
     "_9f_one_direction": "printout_one_direction true = the print head prints in one "
                      "direction only (ESC U 1) while printing the receipt image. According to the "
                      "Epson ESC/POS reference, this lines up the image rows so "
-                     "characters have no ghosting. Printing gets slower. false = the v4 way.",
+                     "characters have no ghosting. Printing gets slower. false = two-way (faster).",
     "printout_one_direction": True,
-    "_9f2_text_one_direction": "Since 1.9. text_one_direction true = TEXT receipts printed one-way (ESC U 1); "
+    "_9f2_text_one_direction": "text_one_direction true = TEXT receipts printed one-way (ESC U 1); "
                            "default false = two-way (faster). printout_one_direction above is only for images.",
     "text_one_direction": False,
 
@@ -221,7 +221,7 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
     "odoo_pos_config_ids": [],
 
     "_13_security": "Odoo addresses allowed to print, e.g. [\"https://ExampleCompany.odoo.com\"]. "
-                    "EMPTY = every request from a browser is REFUSED (since v6).",
+                    "EMPTY = every request from a browser is REFUSED.",
     # Used only for a NEW config.json; in an existing one an empty list still refuses everything.
     "allowed_origins": ["https://ExampleCompany-testing.odoo.com", "https://ExampleCompany.odoo.com"],
     "_13b_client": "Only for LAN mode (listen_host 0.0.0.0): IPs/networks of PCs allowed to "
@@ -232,19 +232,21 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
     "delete_ca_key_after_cert": False,
 
     "_14_receipt": "receipt_active false = this PC does not print small receipts (tab Small Receipts). Large POS "
-                "receipts, invoices and delivery notes do not need it (dotmatrix_active is enough), except a cash drawer "
+                "receipts, dot-matrix documents and laser PDFs do not need it (dotmatrix_active or laser_active is "
+                "enough), except a cash drawer "
                 "plugged into the small receipt printer (_14b_drawer). Small receipt requests are refused and the "
                 "small receipt printer checks are not shown.",
     "receipt_active": True,
-    "_14b_drawer": "Since 1.10. The open-cash-drawer command from Odoo goes to the printer(s) ticked \"Open the cash "
+    "_14b_drawer": "The open-cash-drawer command from Odoo goes to the printer(s) ticked \"Open the cash "
                  "drawer through this printer\": receipt_drawer (default true) = small receipt printer, needs receipt_active; "
                  "dotmatrix_drawer (default false) = large printer, needs dotmatrix_active, only large ESC/POS printers "
                  "that have a drawer socket. If both are ticked, both are opened.",
     "receipt_drawer": True,
 
-    "_15_dotmatrix": "Large printer: invoices, delivery notes and large dot matrix receipts (Epson LX-310). The "
+    "_15_dotmatrix": "Large printer: dot-matrix documents from Odoo (invoices, delivery slips, quotations, sales "
+                     "and purchase documents) and large POS receipts (e.g. Epson LX-310). The "
                      "layout is set in Odoo; DmPOS only forwards finished pages to the printer. dotmatrix_active "
-                     "default true since 1.10: as long as no printer is chosen, this route is not used. "
+                     "default true: as long as no printer is chosen, this route is not used. "
                      "dotmatrix_backend: win32raw (Windows queue, default) | win32gdi (through the driver) | "
                      "serial | network | ipp | lpr | usbprint | file | cups. dotmatrix_one_direction true = "
                      "TEXT printed one-way (ESC U 1): slower, for printers whose line starts are not "
@@ -264,7 +266,7 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
     "dotmatrix_file": "LPT1",
     "dotmatrix_anti_double_seconds": 5,
     "dotmatrix_one_direction": False,
-    "_15b_dotmatrix_19": "Since 1.9. dotmatrix_emulation: escp (Epson ESC/P, default) | ibm (IBM Proprinter) | "
+    "_15b_dotmatrix_19": "dotmatrix_emulation: escp (Epson ESC/P, default) | ibm (IBM Proprinter) | "
                          "text (plain text, no bold and no logo). dotmatrix_needle: 9 or 24 (for the logo). "
                          "dotmatrix_ipp_url / dotmatrix_lpr_queue / dotmatrix_usbprint: as above.",
     "dotmatrix_emulation": "escp",
@@ -275,9 +277,9 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
     "dotmatrix_lpr_port": 515,
     "dotmatrix_usbprint": "",
 
-    "_16_laser": "Since 1.9. Laser / inkjet printer for PDFs from Odoo (buttons Print PO / Print Bill). "
+    "_16_laser": "Laser / inkjet printer for PDFs from Odoo (buttons Print PO / Print Bill). "
                  "laser_backend: windows (any Windows printer through its driver, default) | ipp "
-                 "(laser_ipp_url, a network printer that accepts PDF). laser_active default true since 1.10: "
+                 "(laser_ipp_url, a network printer that accepts PDF). laser_active default true: "
                  "as long as no printer is chosen, Odoo prints PDFs through the browser as usual.",
     "laser_active": True,
     "laser_backend": "windows",
@@ -411,7 +413,7 @@ def write_default_config() -> None:
     )
 
 
-# Keys written by older builds, with their current name.
+# Indonesian key names accepted in config.json, with the key they are read as.
 LEGACY_CONFIG_KEYS: Final[dict[str, str]] = {
     "gdi_lebar_mm": "gdi_width_mm",
     "lpr_antrean": "lpr_queue",
@@ -441,14 +443,14 @@ LEGACY_CONFIG_KEYS: Final[dict[str, str]] = {
     "laser_anti_ganda_detik": "laser_anti_double_seconds",
     "teks_font": "text_font",
 }
-# Values written by older builds, with their current spelling.
+# Indonesian values accepted in config.json, with the value they are read as.
 LEGACY_CONFIG_VALUES: Final[dict[str, dict[str, str]]] = {"text_font": {"bawaan": FONT_BUILTIN},
                                                           "dotmatrix_emulation": {"teks": "text"}}
 
 
 def upgrade_legacy_config(data: dict[str, Any]) -> dict[str, Any]:
-    """Give a value saved under an old key name to its current key, unless that key is already set, and give old
-    values their current spelling."""
+    """Give a value saved under an Indonesian key name to its English key, unless that key is already set, and give
+    Indonesian values their English spelling."""
     for old, new in LEGACY_CONFIG_KEYS.items():
         if old in data and new not in data:
             data[new] = data[old]
@@ -612,7 +614,7 @@ def local_name_constraints():
 
 
 def ca_name_constraints(ca_cert: Any):
-    """NameConstraints of the CA, or None if the CA is not constrained (old CA)."""
+    """NameConstraints of the CA, or None if the CA is not constrained."""
     from cryptography import x509
     try:
         return ca_cert.extensions.get_extension_for_class(x509.NameConstraints).value
@@ -823,8 +825,8 @@ def delete_ca_key(quiet: bool = False) -> bool:
 
 
 def replace_ca(cfg: dict[str, Any], ip: str, install: bool = False) -> str | None:
-    """Replace an unconstrained old CA with a local-only one. Returns the old CA thumbprint, so the caller can remove
-    it from the Windows Trusted Root; None if there was no CA."""
+    """Replace the CA (unconstrained, or its key may have leaked) with a local-only one. Returns the thumbprint of the
+    replaced CA, so the caller can remove it from the Windows Trusted Root; None if there was no CA."""
     ca_pem = APP_DIR / "ca.pem"
     old = ca_thumbprint(ca_pem) if ca_pem.exists() else None
     delete_ca_key(quiet=True)
@@ -1640,7 +1642,7 @@ def execute(actions: list[tuple[str, Any]], cfg: dict[str, Any]) -> None:
 # The receipt module sends JSON; the bridge lays out the lines, because only it knows the paper width in characters.
 
 TEXT_MAX_ITEMS: Final[int] = 400
-TEXT_FORMAT: Final[int] = 2                 # "dmpos_text"; 1 = Indonesian key names (DmPOS 1.11.1 and older)
+TEXT_FORMAT: Final[int] = 2                 # "dmpos_text"; a request in any other format is refused
 TEXT_MAX_FIELD: Final[int] = 300
 TEXT_MAX_LINES: Final[int] = 3000
 SIZE_TEXT: Final[tuple[str, ...]] = ("normal", "height", "width", "large")
@@ -2290,6 +2292,11 @@ class Handler(BaseHTTPRequestHandler):
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             length = 0
+        if length < 0:      # read(-1) would read until the client closes, past every limit
+            log.warning("REFUSED: negative Content-Length.")
+            self.close_connection = True
+            self.send_response(400); self.send_header("Content-Length", "0")
+            self.end_headers(); return
         limit_bytes = laser.MAX_PDF if path_ == laser.PATH else MAX_BODY_BYTES     # a PDF may be larger than a receipt
         if length > limit_bytes:
             log.warning("REFUSED: request body of %d bytes exceeds the limit of %d.",
@@ -2349,7 +2356,8 @@ _ssl_context: ssl.SSLContext | None = None
 
 def _text_handler(self: Handler, body: bytes, origin: str) -> None:
     """Text mode receipt, answered {"success": bool}. A repeat just printed gets {"success": true, "double": true,
-    "remainder_seconds": n}: success stays true because dm_receipt before 19.0.21.4 reprints a false one as an image."""
+    "remainder_seconds": n}: success stays true because a dm_receipt that does not read "double" reprints a false one
+    as an image."""
     try:
         data = parse_text_job(body)
         window = float(self.config.get("duplicate_window_seconds", 0) or 0)
@@ -2504,8 +2512,8 @@ def _dotmatrix_handler(self: Handler, body: bytes, origin: str) -> None:
 Handler._handle_dotmatrix = _dotmatrix_handler
 
 
-# Capabilities: the Odoo modules ask before sending what only a newer DmPOS prints (logo, laser PDF). An older
-# DmPOS refuses the question without printing, so Odoo falls back to the old way.
+# Capabilities: the Odoo modules ask before sending a logo or a laser PDF. A DmPOS that does not know the question
+# refuses it without printing, and Odoo then prints without logo, or the PDF through the browser.
 
 
 def ask_capability(body: bytes) -> bool:
@@ -2813,10 +2821,11 @@ def doctor() -> None:
 
     print("\n2. Configuration")
     if not CONFIG_PATH.exists():
-        row(BAD, "config.json", "missing - run --make-config")
-        problems.append("python odoo_epos_bridge.py --make-config")
+        row(BAD, "config.json", "missing - DmPOS creates it when it opens (script: --make-config)")
+        problems.append("Open DmPOS: it creates config.json "
+                        "(script: python odoo_epos_bridge.py --make-config)")
         print("\n" + "=" * 68)
-        print("Fix the items above first, then run --doctor again.")
+        print("Fix the items above first, then press System check again (script: --doctor).")
         return
     cfg = load_config(quiet=True)
     row(OK, "config.json", "readable, valid format")
@@ -2828,7 +2837,7 @@ def doctor() -> None:
     density = dots_per_mm(cfg)
     row(OK if density else WARN, "size calibration",
         f"{density[0]:.2f} x {density[1]:.2f} dots/mm" if density
-        else "not yet - run --calibrate")
+        else "not yet - Print calibration box (tab Small Receipts)")
     row(OK if good_mode else WARN, "image mode",
         "ESC * + LDV, suitable for TM-U220"
         if good_mode else "NOT the TM-U220 mode, printouts may become random characters")
@@ -2843,7 +2852,7 @@ def doctor() -> None:
                 row(OK if n == cfg["printer_name"] else INFO, "queue", n)
             if not printer_available(str(cfg["printer_name"])):
                 row(BAD, "printer_name", f"{cfg['printer_name']!r} does not exist")
-                problems.append("Fix printer_name in config.json")
+                problems.append("Choose the printer again in tab Small Receipts")
         else:
             row(BAD, "printer queue", "none at all")
             problems.append("Install a printer driver in Windows")
@@ -2855,12 +2864,12 @@ def doctor() -> None:
             if cfg["serial_device"] not in [d for d, _ in ports]:
                 row(WARN, "serial_device",
                     f"{cfg['serial_device']!r} not registered - still try "
-                    f"--selftest, virtual ports are sometimes not seen")
+                    f"Test print (tab Small Receipts), virtual ports are sometimes not seen")
         else:
             row(WARN, "COM port", "none registered")
             print("          Epson virtual ports are sometimes not seen here.")
             print("          If the Port Assignment Tool shows it, still")
-            print("          try --selftest before concluding it failed.")
+            print("          try Test print (tab Small Receipts) before concluding it failed.")
     elif backend == "network":
         host, port = connection.sanitize_host(cfg["printer_host"]), int(cfg["printer_port"])
         try:
@@ -2913,7 +2922,7 @@ def doctor() -> None:
         if not cert.exists() or not keyf.exists():
             missing = "cert.pem" if not cert.exists() else "key.pem"
             row(BAD, "certificate", f"{missing} does not exist")
-            problems.append("python odoo_epos_bridge.py --make-cert")
+            problems.append("Create & install certificate (tab Odoo & Security)")
         else:
             need = advertised_address(cfg)
             covered = cert_covers(cert, need)
@@ -2921,7 +2930,7 @@ def doctor() -> None:
                 f"covers {need}" if covered else
                 ("content unreadable" if covered is None else f"does NOT cover {need}"))
             if covered is False:
-                problems.append("python odoo_epos_bridge.py --make-cert")
+                problems.append("Create & install certificate (tab Odoo & Security)")
             days = cert_days_left(cert)
             limit = int(cfg.get("cert_renew_days_before", 30))
             if days is not None:
@@ -2931,8 +2940,8 @@ def doctor() -> None:
                 if days <= limit and not can_renew_silently():
                     problems.append(
                         "Certificate nearly expired and the CA key was removed: "
-                        "delete ca.pem/cert.pem/key.pem then run "
-                        "--make-cert as Administrator")
+                        "delete ca.pem/cert.pem/key.pem in the data folder, then "
+                        "Create & install certificate (tab Odoo & Security)")
             ca_left = ca_days_left()
             if ca_left is not None:
                 row(OK if ca_left > 90 else WARN, "CA validity",
@@ -2945,7 +2954,7 @@ def doctor() -> None:
                  else "not possible - CA nearly expired, must be installed again"))
         row(OK if read_state().get("ca_installed") else WARN, "CA in Trusted Root",
             "installed" if read_state().get("ca_installed")
-            else "not yet - run --make-cert as Administrator")
+            else "not yet - Create & install certificate (tab Odoo & Security)")
     else:
         row(INFO, "HTTPS", "off (use_tls false)")
 
@@ -2964,7 +2973,7 @@ def doctor() -> None:
     else:
         row(BAD, "allowed_origins", "EMPTY - EVERY request from a browser is refused, "
                                     "Odoo cannot print")
-        problems.append("Fill in allowed_origins in config.json with your Odoo address")
+        problems.append("Fill in Odoo addresses allowed to print (tab Odoo & Security)")
     row(OK if loopback else WARN, "listen_host", str(cfg["listen_host"]))
     limit = int(cfg.get("max_drawer_pulses_per_minute", 0))
     row(OK if limit > 0 else WARN, "drawer open limit",
@@ -2975,13 +2984,14 @@ def doctor() -> None:
             "valid for local addresses only" if constrained
             else "NOT CONSTRAINED - could be used to fake any site")
         if not constrained:
-            problems.append("python odoo_epos_bridge.py --replace-ca   (as Administrator)")
+            problems.append("Replace CA… (tab Odoo & Security)")
     ca_key = APP_DIR / "ca-key.pem"
     row(WARN if ca_key.exists() else OK, "ca-key.pem",
-        "STILL PRESENT - delete it with --delete-ca-key" if ca_key.exists()
+        "STILL PRESENT - delete it in the data folder (script: --delete-ca-key)" if ca_key.exists()
         else "already removed")
     if ca_key.exists():
-        problems.append("python odoo_epos_bridge.py --delete-ca-key")
+        problems.append("Press Open data folder (tab Status) and delete ca-key.pem "
+                        "(script: python odoo_epos_bridge.py --delete-ca-key)")
 
     print("\n" + "=" * 68)
     if problems:
@@ -2990,7 +3000,7 @@ def doctor() -> None:
             print(f"   {i}. {p}")
     else:
         print("  ALL CHECKS PASSED.")
-        print("\n  Next step: test the printer with --selftest")
+        print("\n  Next step: press Test print (tab Small Receipts)")
         print(f"  Then enter in the ePos Printer field in Odoo: {advertised_address(cfg)}")
     print("=" * 68 + "\n")
 
@@ -3173,7 +3183,7 @@ def main() -> None:
     g.add_argument("--test-text", action="store_true",
                    help="print the text mode ruler to count the number of columns")
     g.add_argument("--replace-ca", action="store_true",
-                   help="replace an old unconstrained CA with a new safe CA (Administrator)")
+                   help="replace an unconstrained CA with a new safe CA (Administrator)")
     g.add_argument("--search-printers", dest="search_printer", action="store_true",
                    help="search printers on all routes: COM, Windows, network 9100, LPT, CUPS")
     g.add_argument("--printer-status", dest="status_printer", action="store_true",

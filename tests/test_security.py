@@ -246,6 +246,20 @@ def test_13_black_threshold_is_capped():
     assert black(bridge.fit_to_printer(white_speckled.copy(), dict(cal, threshold_black=160))) < 0.01
 
 
+def test_15_negative_content_length_rejected():
+    """Content-Length -1 must be refused at once, not read without a limit until the client closes."""
+    EXECUTED.clear()
+    httpd, cfg = start()
+    request = (b"POST /cgi-bin/epos/service.cgi HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: " + ODOO.encode()
+               + b"\r\nContent-Type: text/plain\r\nContent-Length: -1\r\n\r\n" + PULSE)
+    with socket.create_connection(("127.0.0.1", cfg["listen_port"]), timeout=5) as s:
+        s.sendall(request)       # the connection stays open: an unlimited read would wait here
+        answer = s.recv(200)
+    httpd.shutdown(); httpd.server_close()
+    assert answer.startswith(b"HTTP/1.0 400") or answer.startswith(b"HTTP/1.1 400"), answer[:40]
+    assert not EXECUTED, EXECUTED
+
+
 if __name__ == "__main__":
     import logging
     logging.disable(logging.CRITICAL)

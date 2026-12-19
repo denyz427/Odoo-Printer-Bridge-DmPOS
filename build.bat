@@ -62,5 +62,5 @@ if exist build rmdir /s /q build
 
 echo.
 echo DONE: dist\DmPOS\DmPOS.exe
-echo Copy the WHOLE folder dist\DmPOS to the cashier PC, not just the .exe file.
+echo Copy the WHOLE folder dist\DmPOS to each PC that prints from Odoo, not just the .exe file.
 %PAUSE_CMD%

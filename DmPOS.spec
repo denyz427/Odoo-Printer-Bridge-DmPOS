@@ -21,7 +21,7 @@ INFO_VERSION = VSVersionInfo(
     kids=[
         StringFileInfo([StringTable("040904B0", [
             StringStruct("CompanyName", "denyz427"),
-            StringStruct("FileDescription", f"{paths.APP_NAME} - Bridge between the cashier printers and Odoo POS"),
+            StringStruct("FileDescription", f"{paths.APP_NAME} - Bridge between Odoo and the printers of this PC"),
             StringStruct("FileVersion", paths.APP_VERSION),
             StringStruct("InternalName", "DmPOS"),
             StringStruct("OriginalFilename", f"{paths.APP_NAME}.exe"),      # the installed name

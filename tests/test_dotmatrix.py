@@ -198,7 +198,7 @@ def test_9_no_layout_settings_in_dmpos():
 
 
 def test_10_printout_one_direction_only_when_selected():
-    """Off by default: data exactly as before (no ESC U). Ticked: ESC U 1 before the content, ESC U 0 at the end."""
+    """Off by default: no ESC U in the data. Ticked: ESC U 1 before the content, ESC U 0 at the end."""
     doc = dm.read_request(body(INVOICE))
     regular = dm.to_escp(doc)
     assert b"\x1bU" not in regular

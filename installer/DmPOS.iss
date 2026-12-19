@@ -2,7 +2,7 @@
 ; build-installer.bat builds dist\DmPOS first, then calls ISCC.exe.
 ; Output: installer_output\DmPOS-Setup-<version>.exe
 
-; The built .exe. It is installed as ExeName; [InstallDelete] removes an old copy left under this name.
+; The built .exe. It is installed as ExeName; [InstallDelete] removes a copy left under this name.
 #define ExeBuild  "DmPOS.exe"
 #define Root      AddBackslash(SourcePath) + "..\"
 #define DistDir   Root + "dist\DmPOS"
@@ -50,8 +50,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 ; Same as APP_MUTEX_NAME in app\winutil.py: setup asks to close a running DmPOS first.
-; DmPOS_Berjalan_Mutex is the name used by older builds, so a running older DmPOS is seen too.
-AppMutex=DmPOS_Running_Mutex,DmPOS_Berjalan_Mutex
+AppMutex=DmPOS_Running_Mutex
 CloseApplications=yes
 RestartApplications=no
 
@@ -66,20 +65,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Type: filesandordirs; Name: "{userappdata}\DmPOS\cache"
 
 [InstallDelete]
-; Update: remove the old library version first, so it does not mix with the new one.
+; Reinstall: remove the installed libraries first, so they do not mix with the new ones.
 Type: filesandordirs; Name: "{app}\_internal"
-; Shortcuts under old app names; this section runs before [Icons], so no two shortcuts point to the same program.
-Type: files; Name: "{autoprograms}\DmPOS.lnk"
-Type: files; Name: "{autoprograms}\Panduan Pemakaian DmPOS.lnk"
-Type: files; Name: "{autodesktop}\DmPOS.lnk"
-Type: files; Name: "{autoprograms}\DmPOS Odoo Printer Bridge.lnk"
-Type: files; Name: "{autoprograms}\Panduan Pemakaian DmPOS Odoo Printer Bridge.lnk"
-Type: files; Name: "{autodesktop}\DmPOS Odoo Printer Bridge.lnk"
-; Old .exe name; an autostart pointing there is redirected in CurStepChanged. If APP_NAME changes, add the old name here.
+; The build result under its build name; an autostart pointing there is redirected in CurStepChanged. This section
+; runs before [Icons]. If APP_NAME changes, add the .exe and shortcuts under the replaced name here.
 Type: files; Name: "{app}\{#ExeBuild}"
-; User guide and shortcut under their old Indonesian names, so no stale copy is left.
-Type: files; Name: "{autoprograms}\Panduan Pemakaian {#AppName}.lnk"
-Type: files; Name: "{app}\dokumen\PANDUAN-PEMAKAIAN-DmPOS.html"
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Excludes: "\{#ExeBuild}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -100,7 +90,7 @@ const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   RunValue = 'DmPOS';   { the same as RUN_VALUE in app\winutil.py }
 
-{ After install: an autostart pointing to another .exe in this folder (an old name) is redirected to the new
+{ After install: an autostart pointing to another .exe in this folder (another name) is redirected to the new
   .exe, also in silent installs. One pointing to another copy of the app only gets a message. Other Windows
   accounts are repaired by the app itself when opened (winutil.repair_autostart). }
 procedure CurStepChanged(CurStep: TSetupStep);

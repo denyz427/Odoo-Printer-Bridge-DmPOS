@@ -13,14 +13,13 @@ ISS = (ROOT / "installer" / "DmPOS.iss").read_text(encoding="utf-8")
 
 def test_version_plus_name_exe_since_paths():
     """DmPOS.spec builds the version information of DmPOS.exe from app/paths.py (one source)."""
-    assert re.fullmatch(r"\d+\.\d+\.\d+", paths.APP_VERSION), "APP_VERSION: three numbers, e.g. 1.9.1"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", paths.APP_VERSION), "APP_VERSION: three numbers, e.g. 1.12.2"
     spec = (ROOT / "DmPOS.spec").read_text(encoding="utf-8")
     for content in ("paths.APP_VERSION.split", 'StringStruct("ProductName", paths.APP_NAME)',
                 'StringStruct("FileVersion", paths.APP_VERSION)', 'StringStruct("ProductVersion", paths.APP_VERSION)',
                 'StringStruct("OriginalFilename", f"{paths.APP_NAME}.exe")', "version=INFO_VERSION",
                 'name="DmPOS", console=False'):
         assert content in spec, content
-    assert not (ROOT / "build_tools" / "file_version_info.txt").exists(), "the old version file is no longer used"
 
 
 def test_name_app_one_source():
@@ -43,13 +42,8 @@ def test_installer_match_using_app():
     assert "runasoriginaluser" in ISS, "the app must not be opened as Administrator"
     # Installer name = ProductName of DmPOS.exe (= paths.APP_NAME); the install folder stays DmPOS
     assert '#define AppName Str(GetStringFileInfo(DistDir + "\\" + ExeBuild, PRODUCT_NAME))' in ISS
-    assert '#define AppName   "' not in ISS, "the app name must no longer be written in the installer"
+    assert '#define AppName   "' not in ISS, "the app name must not be written in the installer"
     assert re.search(r"^DefaultDirName=\{autopf\}\\DmPOS$", ISS, re.M)
-    for old in ("{autoprograms}\\DmPOS.lnk", "{autoprograms}\\Panduan Pemakaian DmPOS.lnk",
-                 "{autodesktop}\\DmPOS.lnk", "{autoprograms}\\DmPOS Odoo Printer Bridge.lnk",
-                 "{autoprograms}\\Panduan Pemakaian DmPOS Odoo Printer Bridge.lnk",
-                 "{autodesktop}\\DmPOS Odoo Printer Bridge.lnk", "{autoprograms}\\Panduan Pemakaian {#AppName}.lnk"):
-        assert f'Type: files; Name: "{old}"' in ISS, f"old shortcut removed on update: {old}"
     for rel in re.findall(r'Source: "\{#Root\}([^"]+)"', ISS):
         assert (ROOT / rel.replace("\\", "/")).is_file(), f"installer file missing: {rel}"
     assert (ROOT / "app" / "assets" / "dmpos.ico").is_file()
@@ -57,17 +51,17 @@ def test_installer_match_using_app():
 
 
 def test_exe_installed_named_app():
-    """DmPOS.exe is installed under the app name; the old .exe is removed and an autostart into the app folder is
-    redirected to the new .exe with the same text as winutil.launch_command."""
+    """DmPOS.exe is installed under the app name; a copy under the build name is removed and an autostart into the app
+    folder is redirected to the installed .exe with the same text as winutil.launch_command."""
     assert '#define ExeBuild  "DmPOS.exe"' in ISS and '#define ExeName   AppName + ".exe"' in ISS
     assert "ExpandConstant('{app}\\{#ExeNameCode}')" in ISS, ".exe name in [Code]: quotes doubled"
     assert ('Source: "{#DistDir}\\*"; DestDir: "{app}"; Excludes: "\\{#ExeBuild}"; Flags: ignoreversion '
-            'recursesubdirs createallsubdirs') in ISS, "the build result must not also be installed under the old name"
+            'recursesubdirs createallsubdirs') in ISS, "the build result must not also be installed under the build name"
     assert 'Source: "{#DistDir}\\{#ExeBuild}"; DestDir: "{app}"; DestName: "{#ExeName}"; Flags: ignoreversion' in ISS
-    assert 'Type: files; Name: "{app}\\{#ExeBuild}"' in ISS, "the old .exe is removed on update"
+    assert 'Type: files; Name: "{app}\\{#ExeBuild}"' in ISS, "a copy under the build name is removed"
     for key in ("Filename: \"{app}\\{#ExeName}\"", "UninstallDisplayIcon={app}\\{#ExeName}"):
         assert key in ISS, key
-    assert ISS.count("{app}\\{#ExeBuild}") == 1, "the old name is only for removal, not for shortcuts / autostart"
+    assert ISS.count("{app}\\{#ExeBuild}") == 1, "the build name is only for removal, not for shortcuts / autostart"
     # The autostart content written by the installer = winutil.launch_command of the installed .exe.
     assert "RegWriteStringValue(HKCU, RunKey, RunValue, '\"' + NewExe + '\" --autostart')" in ISS
     old_frozen, old_exe = getattr(sys, "frozen", None), sys.executable
@@ -113,7 +107,7 @@ def _trial_repair_autostart():
         sys.modules["winreg"], winutil.IS_WINDOWS, sys.frozen, sys.executable = fake, True, True, str(new)
         assert winutil.repair_autostart() is False, "no autostart: none is created"
         other = folder.parent / "lain" / "DmPOS.exe"
-        for value, expect in ((f'"{folder / "DmPOS.exe"}" --autostart', True),       # old .exe, already removed
+        for value, expect in ((f'"{folder / "DmPOS.exe"}" --autostart', True),       # another .exe, not present
                              (f'"{new}" --autostart', False),                          # already correct
                              (f'"{other}" --autostart', False)):                         # another copy: left alone
             reg[winutil.RUN_VALUE] = value
@@ -144,21 +138,14 @@ def test_script_bat_safe():
 
 
 def test_content_app():
-    """Printer bridge only: the receipt layout is set in Odoo (dm_receipt), so no zip generator or Receipt Layout tab.
-    The Odoo modules are not kept here; their data contract is tested from tests/fixtures."""
+    """Printer bridge only: the receipt layout is set in Odoo (dm_receipt). The Odoo modules are not kept here; their
+    data contract is tested from tests/fixtures."""
     app = ROOT / "app"
-    for missing in ("laporan_builder.py", "modul_siap.py", "nota_builder.py", "metode.py", "template"):
-        assert not (app / missing).exists(), missing
     gui = (app / "gui.py").read_text(encoding="utf-8")
-    for text in ("Laporan PDF", "Modul Lain", "import laporan_builder", "import nota_builder", "Tampilan Nota  "):
-        assert text not in gui, text
     for tab in ("Status", "Odoo & Security", "Small Receipts", "Large Printer", "Laser & Inkjet Printer"):
         assert f'text="  {tab}  "' in gui, tab
     sequence = [gui.index(f"self._build_{n}(book)") for n in ("status", "odoo", "printer", "dotmatrix", "laser")]
     assert sequence == sorted(sequence), "tab order: Status, Odoo & Security, Small Receipts, Large Printer, Laser & Inkjet Printer"
-    spec = (ROOT / "DmPOS.spec").read_text(encoding="utf-8")
-    assert "template" not in spec
-    assert "modul_odoo" not in spec and "modul_odoo" not in ISS and not (ROOT / "modul_odoo").exists()
     assert (ROOT / "tests" / "fixtures" / "payload_text_dm_receipt.json").is_file(), "text mode contract with dm_receipt"
     assert (ROOT / "tests" / "fixtures" / "payload_dotmatrix_logo.json").is_file(), "letterhead logo contract (version 3)"
 

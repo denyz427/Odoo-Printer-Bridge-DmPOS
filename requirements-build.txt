@@ -1,3 +1,3 @@
-# Only for the PC that BUILDS the .exe. The cashier PC does not need this.
+# Only for the PC that BUILDS the .exe. The PCs that print do not need this.
 -r requirements.txt
 pyinstaller==6.22.3

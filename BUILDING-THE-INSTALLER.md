@@ -1,15 +1,15 @@
 # Building the DmPOS Installer
 
 The end result of this guide is **one file**, for example
-`DmPOS-Setup-1.12.1.0.exe`. That file is copied to the cashier PC and double-clicked.
+`DmPOS-Setup-1.12.2.0.exe`. That file is copied to each PC that prints from Odoo (cashier PC, office PC) and double-clicked.
 The installer installs the whole app, creates shortcuts in the Start Menu (and on the
 Desktop if chosen), and registers DmPOS in **Settings → Apps** so it can be
 removed cleanly.
 
-This work is done **on one PC only** (the build PC), which does not have to be a cashier PC.
-The cashier PC needs neither Python nor Inno Setup.
+This work is done **on one PC only** (the build PC), which does not have to be a PC that prints from Odoo.
+The PCs that print from Odoo need neither Python nor Inno Setup.
 
-App version: 1.12.1 (printer bridge only: POS receipts, large dot matrix printer and laser printer; the receipt
+App version: 1.12.2 (printer bridge only: POS receipts, large dot matrix printer and laser printer; the receipt
 layout and the document layouts are set in Odoo)
 
 ---
@@ -53,8 +53,7 @@ The alternatives:
 | **Inno Setup** (chosen) | One `setup.exe` | Simple recipe, complete documentation |
 | NSIS | One `setup.exe` | Works just as well; its script language is harder to read |
 | WiX / MSI | An `.msi` file | Useful if PCs are managed through Group Policy/Intune. Much more complicated, not needed for one shop |
-| Copy the `dist\DmPOS` folder | Folder | The old way. No Start Menu shortcut and no uninstaller |
-| ~~`build.bat onefile`~~ | — | Removed in 1.9: an .exe that extracts itself is the pattern antivirus programs suspect most often. DmPOS is built as an ordinary folder without a compressor (UPX) |
+| Copy the `dist\DmPOS` folder | Folder | No Start Menu shortcut and no uninstaller |
 
 ### About the Inno Setup licence
 
@@ -70,7 +69,7 @@ page:
   a licence are not marked in any way.
 - The licence is paid once, valid forever, including two years of updates.
 - "Using" means running Inno Setup to build installers.
-  Running an installer on a cashier PC does not count.
+  Running an installer on a PC that prints from Odoo does not count.
 
 Prices and purchase: **jrsoftware.org → Purchase**. The decision to buy lies with
 the business owner.
@@ -81,7 +80,7 @@ the business owner.
 
 | Requirement | Notes |
 |---|---|
-| Windows 10/11 64-bit PC | The build PC. It does not have to be a cashier PC |
+| Windows 10/11 64-bit PC | The build PC. It does not have to be a PC that prints from Odoo |
 | Internet | To install Python, Inno Setup and the Python libraries (only slow the first time) |
 | Python 3.12 | Step 1 |
 | Inno Setup 7 (or 6.3 and newer) | Step 2 |
@@ -160,7 +159,7 @@ C:\src\DmPOS\
 │   └── DmPOS.iss            ← the Inno Setup recipe
 ├── app\                       ← the app code
 ├── docs\
-│   └── DmPOS-USER-GUIDE.html   ← installed on the cashier PC too
+│   └── DmPOS-USER-GUIDE.html   ← installed on each PC too
 └── tests\                     ← automatic tests
 ```
 
@@ -183,7 +182,7 @@ Do not close the window until this appears:
 
 ```
 DONE. The installer is in the folder installer_output:
-DmPOS-Setup-1.12.1.0.exe
+DmPOS-Setup-1.12.2.0.exe
 
 SHA-256 fingerprint (write it down or send it SEPARATELY from the installer file):
 3f1c… (64 letters and digits)
@@ -196,13 +195,13 @@ Then press any key to close it.
 ## 7. Step 5 — Check the result
 
 ```
-C:\src\DmPOS\installer_output\DmPOS-Setup-1.12.1.0.exe
+C:\src\DmPOS\installer_output\DmPOS-Setup-1.12.2.0.exe
 ```
 
-- **Only this file** goes to the cashier PC (flash drive, Google Drive, etc.).
-- The **SHA-256 fingerprint** is saved in `DmPOS-Setup-1.12.1.0.exe.sha256.txt` in the same
+- **Only this file** goes to each PC that prints from Odoo (flash drive, Google Drive, etc.).
+- The **SHA-256 fingerprint** is saved in `DmPOS-Setup-1.12.2.0.exe.sha256.txt` in the same
   folder. Send that fingerprint **through another channel** (for example a WhatsApp message),
-  not together with the installer file. On the cashier PC, the fingerprint is compared before
+  not together with the installer file. On each PC that prints from Odoo, the fingerprint is compared before
   installing (User Guide section 1a step 2). If the file was changed on the way,
   its fingerprint is certain to differ.
 - Its size is usually tens of MB, because Python and all its libraries are
@@ -218,7 +217,7 @@ C:\src\DmPOS\installer_output\DmPOS-Setup-1.12.1.0.exe
 Test it first on the build PC (or a spare PC), so problems are not found when
 the shop opens.
 
-1. Double-click `DmPOS-Setup-1.12.1.0.exe`.
+1. Double-click `DmPOS-Setup-1.12.2.0.exe`.
 2. If **Windows protected your PC** appears: click **More info → Run anyway**.
    (Explained in [section 11](#11-windows-smartscreen-warnings-and-code-signing).)
 3. Approve the **User Account Control** window (Yes).
@@ -230,22 +229,20 @@ Check this list (*app name* = `APP_NAME` in `app\paths.py`, currently
 
 - [ ] DmPOS opens, window title = `APP_TITLE` (currently *denyz427's Odoo Printer Bridge*).
 - [ ] There are five tabs: **Status, Odoo & Security, Small Receipts, Large Printer, Laser
-  & Inkjet Printer**. The **Receipt Layout** tab is indeed gone since 1.8.0.
+  & Inkjet Printer**.
 - [ ] Tab **Small Receipts → Search printers automatically…** finishes searching within a few
   seconds and shows a list of results.
-- [ ] The Start Menu contains *app name* and **User Guide** *app name*;
-  the old shortcuts named **DmPOS** (up to 1.9.0), **DmPOS Odoo Printer
-  Bridge** (1.9.1) and **Panduan Pemakaian** *app name* (up to 1.11.1) are gone.
+- [ ] The Start Menu contains *app name* and **User Guide** *app name*.
 - [ ] **Settings → Apps → Installed apps** contains *app name*.
 - [ ] `C:\Program Files\DmPOS` contains *app name*`.exe` (not `DmPOS.exe`).
-  If installed over an old version with autostart ticked: the tick stays, and
+  If installed over an existing installation with autostart ticked: the tick stays, and
   DmPOS opens by itself after the PC restarts.
 - [ ] Close DmPOS (answer **Yes** if asked), then remove it through **Settings →
   Apps →** *app name* **→ Uninstall**. The folder `C:\Program Files\DmPOS` is gone, and
   the data folder `%APPDATA%\DmPOS` **is still there** (on purpose).
 
-Once everything passes, the installer is ready to go to the shop. How to install it on the cashier
-PC is in the **DmPOS User Guide**, section 1.
+Once everything passes, the installer is ready to go to the shop. How to install it on a PC
+is in the **DmPOS User Guide**, section 1.
 
 ---
 
@@ -269,12 +266,12 @@ been run.
 
 Every time the code changes:
 
-1. Raise the version number in **one place**: `app\paths.py` → `APP_VERSION = "1.12.1"`.
-   Since 1.9.1 `DmPOS.spec` fills in the version of `DmPOS.exe` from that number, and
+1. Raise the version number in **one place**: `app\paths.py` → `APP_VERSION = "1.12.2"`.
+   `DmPOS.spec` fills in the version of `DmPOS.exe` from that number, and
    the installer takes it from `DmPOS.exe`.
 2. Double-click `build-installer.bat`.
-3. Install the new installer on the cashier PC **over** the old version. There is no need
-   to remove the old version; the settings and certificates stay.
+3. Install the new installer on each PC that prints from Odoo **over** the installed version. There is no need
+   to remove it first; the settings and certificates stay.
 
 ### Renaming the app
 
@@ -283,8 +280,8 @@ The name the user sees is set in **one place**: `app\paths.py` →
 title, currently `"denyz427's Odoo Printer Bridge"`). Change them, save, then double-click
 `build-installer.bat`. What changes with it: the window and all app messages, the
 log, error messages shown in Odoo, test pages, print job names in the Windows
-queue, the `.exe` details (Properties, Task Manager), the name of the installed `.exe`
-(since 1.10.0), and the name in the installer, the Start Menu, the Desktop and Settings → Apps.
+queue, the `.exe` details (Properties, Task Manager), the name of the installed `.exe`,
+and the name in the installer, the Start Menu, the Desktop and Settings → Apps.
 
 - `APP_NAME` is used as the shortcut name and the `.exe` name, so it must not contain
   `\ / : * ? " < > |` nor `{ } , %` (they have a special meaning in the installer). The package
@@ -294,15 +291,13 @@ queue, the `.exe` details (Properties, Task Manager), the name of the installed 
   name), the folder `C:\Program Files\DmPOS`, the data folder
   `%APPDATA%\DmPOS` (settings and certificates), `AppId`, the autostart name, and
   the addresses the Odoo modules call (`/dmpos/...`).
-- Shortcuts with an old name are not removed automatically, except **DmPOS** (the name up to
-  1.9.0), **DmPOS Odoo Printer Bridge** (1.9.1) and the Indonesian guide shortcut (up to 1.11.1);
-  see `[InstallDelete]` in `installer\DmPOS.iss`. After renaming again, add
-  `[InstallDelete]` lines for the shortcut and the `.exe` with the previous name (or delete them by hand
-  on the cashier PC). An autostart pointing to the old `.exe` in the program folder is redirected
+- Shortcuts and the `.exe` under the replaced name are not removed automatically: after renaming, add
+  `[InstallDelete]` lines for them in `installer\DmPOS.iss` (or delete them by hand
+  on each PC). An autostart pointing to another `.exe` in the program folder is redirected
   automatically.
 - The user guide (`docs\DmPOS-USER-GUIDE.md`) gives the on-screen name in
   the paragraph **App name** at the beginning; other quotes of on-screen text use
-  **…** (the note *What is new in 1.9.1* is history). Update that paragraph, then
+  **…**. Update that paragraph, then
   rebuild its .html:
   `python build_tools\document_html.py docs\DmPOS-USER-GUIDE.md`.
 - The Odoo modules (`dm_receipt`, `dm_invoice_do_format`) have their own texts that
@@ -312,16 +307,14 @@ queue, the `.exe` details (Properties, Task Manager), the name of the installed 
 that number to recognise that a new installer is a DmPOS update. If it is
 changed, Windows treats it as another app and there will be two DmPOS installed.
 
-Since version 1.3.0 this installer only contains the printer bridge. The Odoo modules
+This installer only contains the printer bridge. The Odoo modules
 (`dm_receipt`, `dm_invoice_do_format`, `dm_sales_report_per_brand`) are kept in their own repositories (*Odoo 19 Free Modules* and *Odoo 19 Paid Modules*)
-and imported separately. Since 1.8.0 the app no longer makes `dm_receipt.zip` either (the
-Receipt Layout tab was removed): that module is in the repository *Odoo 19 Free Modules*, and the receipt
-layout is set in Odoo.
+and imported separately. The receipt layout is set in Odoo.
 
 This source folder contains no Odoo module at all: `dm_invoice_do_format` (all
 the layouts of invoices, delivery notes and purchase documents) is also made and imported
-separately (the `addon_odoo` copy that used to be here was removed in 1.9.0). The data
-contract between the module and DmPOS is still tested with sample data made by that module in
+separately. The data
+contract between the module and DmPOS is tested with sample data made by that module in
 `tests\fixtures` (`payload_*.json`). `build.bat` runs
 `tests\test_dotmatrix.py` before building the .exe.
 
@@ -335,7 +328,7 @@ first run. This is normal for a home-made app. Click **More info
 → Run anyway**.
 
 DmPOS works fully without a signature. What has been done so security programs
-rarely get suspicious (since 1.9): DmPOS is built as an ordinary folder without
+rarely get suspicious: DmPOS is built as an ordinary folder without
 a compressor (no UPX, no one-file mode that extracts itself), with
 version information and the author's name in its .exe file. There are no tricks to
 "hide" from antivirus: such tricks are exactly what gets a program flagged as
@@ -374,12 +367,12 @@ those variables the installer is built as usual, without a signature.
 |---|---|
 | Program location | `C:\Program Files\DmPOS` (needs Administrator permission once, when installing) |
 | Data location | `%APPDATA%\DmPOS`, belonging to the Windows account that uses DmPOS. **Not touched** when reinstalling, updating or removing |
-| Shortcuts | Start Menu: *app name* (`APP_NAME`) and **User Guide** *app name*. Desktop: if ticked. Old shortcuts named **DmPOS** (up to 1.9.0), **DmPOS Odoo Printer Bridge** (1.9.1) and **Panduan Pemakaian** *app name* (up to 1.11.1) are removed when updating |
+| Shortcuts | Start Menu: *app name* (`APP_NAME`) and **User Guide** *app name*. Desktop: if ticked |
 | When finished | DmPOS is opened as the normal user, **not** as Administrator |
 | If DmPOS is running | The installer and uninstaller ask for DmPOS to be closed first |
-| Updating | The old library version (`_internal`) is removed first, then replaced by the new one |
-| Program name | The `.exe` is installed under the app name (since 1.10.0); `DmPOS.exe` from an old version is removed |
-| Old autostart | An autostart to the old `.exe` in the program folder is redirected to the new `.exe` (also in silent installs). If it points to another copy (for example `C:\DmPOS`), the installer explains how to update it |
+| Updating | The installed libraries (`_internal`) are removed first, then replaced by the new ones |
+| Program name | The `.exe` is installed under the app name; a `DmPOS.exe` (the build name) in the program folder is removed |
+| Autostart | An autostart to another `.exe` in the program folder is redirected to the installed `.exe` (also in silent installs). If it points to another copy (for example `C:\DmPOS`), the installer explains how to update it |
 | Removing | The program and shortcuts are removed. An autostart pointing to the program folder is removed too. Data and certificates **stay** |
 | System | Windows 10/11 64-bit |
 
@@ -399,7 +392,7 @@ The recipe is in `installer\DmPOS.iss`; every section has comments.
 | Inno Setup: `Unknown identifier` or an error on a certain line of `DmPOS.iss` | The Inno Setup version is too old. Use Inno Setup 7, or 6.3 and newer |
 | The build is very slow or fails with "Access is denied" | Antivirus/OneDrive locks files. Move the source to `C:\src\DmPOS`, close Explorer in the folder `dist`, try again |
 | The antivirus deletes `DmPOS.exe` or the installer | Exclude the source folder from scanning during the build. Permanent solution: code signing ([section 11](#11-windows-smartscreen-warnings-and-code-signing)) |
-| While installing or removing: *"Setup has detected that DmPOS is currently running"* | Close DmPOS on that PC (the × button → **Yes**), then click **OK** |
+| While installing or removing: *"Setup has detected that DmPOS is currently running"* | Close DmPOS on the PC where Setup runs (the × button → **Yes**), then click **OK** |
 | Two "DmPOS" in Settings → Apps | `AppId` was changed at some point. Remove both, set `AppId` back to its original value, build the installer again |
 
 ---
@@ -414,7 +407,7 @@ The recipe is in `installer\DmPOS.iss`; every section has comments.
 | Before Python 3.12 reaches the end of its support | Move the build to the next Python version and run all tests | According to the Python release schedule, 3.12 gets security fixes until about October 2028. A `DmPOS.exe` that is already built keeps running after that; only building new versions is affected |
 
 The installed app does **not** depend on Python, Inno Setup
-or the internet on the cashier PC, so Windows updates do not break it for that
+or the internet on the PC, so Windows updates do not break it for that
 reason. The full list of what happens when Windows or Odoo changes is in
 User Guide section 9.
 
@@ -435,7 +428,7 @@ were run on a virtual screen.
   features (`GetVersionNumbersString`, `AppMutex`,
   `x64compatible`), but it has never been run. If Inno Setup reports
   an error, the message gives its line number.
-- `build-installer.bat` and the small change in `build.bat` (no-pause mode).
+- `build-installer.bat` and the no-pause mode of `build.bat`.
 - Installing, updating and removing through the installer on a real Windows.
 - Windows-only printer routes with real devices: printers through a driver
   (image), v4/XPS drivers (XPS_PASS), LPT ports, and Bluetooth. In the automatic tests

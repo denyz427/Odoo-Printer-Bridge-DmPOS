@@ -13,7 +13,7 @@ numpy==2.4.4
 cryptography==50.0.2
 certifi==2026.10.23
 pyserial==3.5
-# PDF to the laser printer through the Windows driver (Laser & Inkjet Printer tab, since 1.9). Licence Apache-2.0 / BSD-3.
+# PDF to the laser printer through the Windows driver (Laser & Inkjet Printer tab). Licence Apache-2.0 / BSD-3.
 pypdfium2==5.14.0
 # pywin32 only exists for Windows; only a minimum version because it cannot be tested here.
 pywin32>=306 ; sys_platform == "win32"

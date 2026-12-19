@@ -26,10 +26,6 @@ try:
 except Exception:                                        # not Windows / module missing
     pass
 
-# Defaults when there is no config.json yet: an Epson TM-U220B through the Epson virtual COM port.
-FIRST_RUN_DEFAULTS: dict[str, Any] = {"backend": "serial", "serial_device": "COM3",
-                                      "profile": "TM-U220B"}
-
 MIGRATE_FILES = ("config.json", "cert.pem", "key.pem", "ca.pem", "ca-key.pem", "state.json")
 
 
@@ -272,9 +268,7 @@ def _write_json(path: Path, data: dict[str, Any]) -> None:
 
 
 def _first_run_config() -> dict[str, Any]:
-    cfg = dict(bridge.DEFAULT_CONFIG)
-    cfg.update(FIRST_RUN_DEFAULTS)
-    return cfg
+    return dict(bridge.DEFAULT_CONFIG)
 
 
 def probe(cfg: dict[str, Any]) -> bool:
@@ -450,7 +444,8 @@ def _health_dotmatrix(cfg: dict[str, Any]) -> list[tuple[bool | None, str, str]]
     try:
         kind, name_ = dotmatrix.target(cfg)
     except connection.PendingSelected:
-        return [(None, "Large printer not chosen yet: this PC does not print large receipts, invoices and delivery notes yet.",
+        return [(None, ("Large printer not chosen yet: this PC does not print dot-matrix documents (invoices, delivery "
+                       "slips, quotations, purchase documents) or large POS receipts yet."),
                  "dotmatrix")]
     except ValueError as exc:
         return [(False, f"Large printer: {exc}.", "dotmatrix")]
