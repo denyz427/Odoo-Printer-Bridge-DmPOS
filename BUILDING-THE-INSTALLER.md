@@ -1,7 +1,7 @@
 # Building the DmPOS Installer
 
 The end result of this guide is **one file**, for example
-`DmPOS-Setup-1.12.2.0.exe`. That file is copied to each PC that prints from Odoo (cashier PC, office PC) and double-clicked.
+`DmPOS-Setup-1.12.3.0.exe`. That file is copied to each PC that prints from Odoo (cashier PC, office PC) and double-clicked.
 The installer installs the whole app, creates shortcuts in the Start Menu (and on the
 Desktop if chosen), and registers DmPOS in **Settings → Apps** so it can be
 removed cleanly.
@@ -9,7 +9,7 @@ removed cleanly.
 This work is done **on one PC only** (the build PC), which does not have to be a PC that prints from Odoo.
 The PCs that print from Odoo need neither Python nor Inno Setup.
 
-App version: 1.12.2 (printer bridge only: POS receipts, large dot matrix printer and laser printer; the receipt
+App version: 1.12.3 (printer bridge only: POS receipts, large dot matrix printer and laser printer; the receipt
 layout and the document layouts are set in Odoo)
 
 ---
@@ -62,7 +62,7 @@ its author **asks** commercial users to buy a licence. According to its official
 page:
 
 - A "commercial user" is a company with an annual revenue above
-  USD 5,000. **ExampleCompany is one.**
+  USD 5,000. **Check whether your company is one.**
 - The request **also** applies to installers that are only used inside
   your own company.
 - The licence is **not strictly enforced**, and installers made without
@@ -182,7 +182,7 @@ Do not close the window until this appears:
 
 ```
 DONE. The installer is in the folder installer_output:
-DmPOS-Setup-1.12.2.0.exe
+DmPOS-Setup-1.12.3.0.exe
 
 SHA-256 fingerprint (write it down or send it SEPARATELY from the installer file):
 3f1c… (64 letters and digits)
@@ -195,11 +195,11 @@ Then press any key to close it.
 ## 7. Step 5 — Check the result
 
 ```
-C:\src\DmPOS\installer_output\DmPOS-Setup-1.12.2.0.exe
+C:\src\DmPOS\installer_output\DmPOS-Setup-1.12.3.0.exe
 ```
 
 - **Only this file** goes to each PC that prints from Odoo (flash drive, Google Drive, etc.).
-- The **SHA-256 fingerprint** is saved in `DmPOS-Setup-1.12.2.0.exe.sha256.txt` in the same
+- The **SHA-256 fingerprint** is saved in `DmPOS-Setup-1.12.3.0.exe.sha256.txt` in the same
   folder. Send that fingerprint **through another channel** (for example a WhatsApp message),
   not together with the installer file. On each PC that prints from Odoo, the fingerprint is compared before
   installing (User Guide section 1a step 2). If the file was changed on the way,
@@ -217,7 +217,7 @@ C:\src\DmPOS\installer_output\DmPOS-Setup-1.12.2.0.exe
 Test it first on the build PC (or a spare PC), so problems are not found when
 the shop opens.
 
-1. Double-click `DmPOS-Setup-1.12.2.0.exe`.
+1. Double-click `DmPOS-Setup-1.12.3.0.exe`.
 2. If **Windows protected your PC** appears: click **More info → Run anyway**.
    (Explained in [section 11](#11-windows-smartscreen-warnings-and-code-signing).)
 3. Approve the **User Account Control** window (Yes).
@@ -266,7 +266,7 @@ been run.
 
 Every time the code changes:
 
-1. Raise the version number in **one place**: `app\paths.py` → `APP_VERSION = "1.12.2"`.
+1. Raise the version number in **one place**: `app\paths.py` → `APP_VERSION = "1.12.3"`.
    `DmPOS.spec` fills in the version of `DmPOS.exe` from that number, and
    the installer takes it from `DmPOS.exe`.
 2. Double-click `build-installer.bat`.

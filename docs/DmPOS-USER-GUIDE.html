@@ -38,7 +38,7 @@ h2{break-after:avoid}pre,table,blockquote{break-inside:avoid}a{color:inherit;tex
 </style></head>
 <body><div class="wrap">
 <h1 id="dmpos-user-guide">DmPOS User Guide</h1>
-<p>DmPOS is a Windows app of ExampleCompany with <strong>one job</strong>:
+<p>DmPOS is a Windows app with <strong>one job</strong>:
 connecting Odoo to printers. The same app is used on two kinds of PC:</p>
 <div class="tbl"><table>
 <thead>
@@ -74,7 +74,7 @@ the Desktop, Apps &amp; features, and the name of its program file (<code>DmPOS 
 Bridge.exe</code>). Its folders are named DmPOS (<code>C:\Program Files\DmPOS</code>,
 <code>%APPDATA%\DmPOS</code>), so this guide calls it DmPOS. In quotes of on-screen text,
 <strong>…</strong> stands for that app name.</p>
-<p>App version: 1.12.2</p>
+<p>App version: 1.12.3</p>
 <hr />
 <h2 id="contents">Contents</h2>
 <ul>
@@ -97,15 +97,15 @@ Bridge.exe</code>). Its folders are named DmPOS (<code>C:\Program Files\DmPOS</c
 <ul>
 <li>Windows 10 or 11, 64-bit.</li>
 <li>Only on a cashier PC with the TM-U220B: the <strong>EPSON TM Virtual Port Driver</strong>, with the printer on COM3 (already on the shop's cashier PC).</li>
-<li>The installer file, for example <code>DmPOS-Setup-1.12.2.0.exe</code>, with its SHA-256 fingerprint (see 1a step 2): download both from the <a href="https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest">Releases page</a>.</li>
+<li>The installer file, for example <code>DmPOS-Setup-1.12.3.0.exe</code>, with its SHA-256 fingerprint (see 1a step 2): download both from the <a href="https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest">Releases page</a>.</li>
 <li><strong>No Python needed.</strong></li>
 </ul>
 <h3 id="1a-installing">1a. Installing</h3>
 <ol>
-<li>Copy <code>DmPOS-Setup-1.12.2.0.exe</code> to the PC (for example to the Desktop).</li>
+<li>Copy <code>DmPOS-Setup-1.12.3.0.exe</code> to the PC (for example to the Desktop).</li>
 <li><strong>Check that it is genuine</strong> (recommended, 1 minute). Open Command Prompt and type
    (adjust the file location):
-   <div class="highlight"><pre><span></span><code>certutil -hashfile &quot;%USERPROFILE%\Desktop\DmPOS-Setup-1.12.2.0.exe&quot; SHA256
+   <div class="highlight"><pre><span></span><code>certutil -hashfile &quot;%USERPROFILE%\Desktop\DmPOS-Setup-1.12.3.0.exe&quot; SHA256
 </code></pre></div>
    The string of letters and digits shown must be <strong>exactly the same</strong> as the SHA-256 fingerprint
    written down when the installer was built. If it differs, the file is damaged or has been
@@ -160,8 +160,9 @@ has a button that takes you to where it is fixed. The recommended order:</p>
    example the TM-U220B on the Epson virtual port) choose <em>COM port / serial / Bluetooth</em> and the
    <strong>COM port</strong>. Then <strong>Save</strong>.</li>
 <li><strong>Odoo address.</strong> Tab <strong>Odoo &amp; Security → Odoo addresses allowed to print</strong>.
-   The initial value on a new installation: <code>https://ExampleCompany-testing.odoo.com,
-   https://ExampleCompany.odoo.com</code>. Several addresses are separated by <strong>commas (,)</strong> or <strong>semicolons
+   The initial value on a new installation holds two placeholders: <code>https://&lt;your-testing-database&gt;.odoo.com,
+   https://&lt;your-database&gt;.odoo.com</code>. Replace <code>&lt;your-database&gt;</code> with your database's name (or paste the address from the
+   browser's address bar while Odoo is open); until then every print request is refused. Several addresses are separated by <strong>commas (,)</strong> or <strong>semicolons
    (;)</strong>; the Odoo address this PC prints from (POS or back office) must be in the list. Press
    <strong>Save</strong>. As long as the list is empty, every print request is refused.</li>
 <li><strong>Certificate.</strong> Tab <strong>Odoo &amp; Security → Create &amp; install certificate</strong>. Windows

@@ -214,16 +214,17 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
 
     "_12_odoo": "Optional: update the ePos Printer field in Odoo automatically.",
     "odoo_autoupdate": False,
-    "odoo_url": "https://ExampleCompany.odoo.com",
+    "odoo_url": "https://<your-database>.odoo.com",
     "odoo_db": "",
     "odoo_username": "",
     "odoo_apikey": "",
     "odoo_pos_config_ids": [],
 
-    "_13_security": "Odoo addresses allowed to print, e.g. [\"https://ExampleCompany.odoo.com\"]. "
-                    "EMPTY = every request from a browser is REFUSED.",
-    # Used only for a NEW config.json; in an existing one an empty list still refuses everything.
-    "allowed_origins": ["https://ExampleCompany-testing.odoo.com", "https://ExampleCompany.odoo.com"],
+    "_13_security": "Odoo addresses allowed to print, e.g. [\"https://<your-database>.odoo.com\"]: replace "
+                    "<your-database> with your database's name. EMPTY = every request from a browser is REFUSED.",
+    # Used only for a NEW config.json; in an existing one an empty list still refuses everything. Placeholders, not
+    # addresses: no browser can send such an Origin, so everything is refused until the user types their own.
+    "allowed_origins": ["https://<your-testing-database>.odoo.com", "https://<your-database>.odoo.com"],
     "_13b_client": "Only for LAN mode (listen_host 0.0.0.0): IPs/networks of PCs allowed to "
                   "print, e.g. [\"192.168.1.20\", \"192.168.1.0/24\"]. Empty = every PC on the LAN.",
     "allowed_clients": [],
@@ -492,6 +493,11 @@ def normalize_origin(value: str) -> str:
     if not parsed.netloc:
         return raw.rstrip("/")
     return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
+
+
+def is_placeholder_origin(origin: str) -> bool:
+    """True for the default placeholders such as https://<your-database>.odoo.com: < and > never occur in a real host."""
+    return "<" in origin or ">" in origin
 
 
 def separate_origins(text: Any) -> list[str]:
@@ -2313,10 +2319,10 @@ class Handler(BaseHTTPRequestHandler):
             if not self._peer_allowed():
                 log.warning("REFUSED: request from %s not allowed.",
                             self.client_address[0])
-            elif not (self.config.get("_allowed_origins_clean") or []):
-                log.warning("REFUSED: allowed_origins is still EMPTY, so every request is "
-                            "refused. If %r is your Odoo address, add it to "
-                            "allowed_origins.", origin or "(no Origin)")
+            elif not [o for o in self.config.get("_allowed_origins_clean") or [] if not is_placeholder_origin(o)]:
+                log.warning("REFUSED: allowed_origins is still EMPTY or only holds the placeholders "
+                            "<your-database>, so every request is refused. If %r is your Odoo address, "
+                            "add it to allowed_origins.", origin or "(no Origin)")
             else:
                 log.warning("REFUSED: request from origin %r is not in "
                             "allowed_origins.", origin or "(no Origin)")
@@ -2968,8 +2974,12 @@ def doctor() -> None:
 
     print("\n5. Security")
     origins = normalize_allowed_origins(cfg)
-    if origins:
+    if [o for o in origins if not is_placeholder_origin(o)]:
         row(OK, "allowed_origins", ", ".join(origins))
+    elif origins:
+        row(BAD, "allowed_origins", "only the placeholders " + ", ".join(origins) + " - replace "
+                                    "<your-database> with your database's name, Odoo cannot print until then")
+        problems.append("Fill in Odoo addresses allowed to print (tab Odoo & Security)")
     else:
         row(BAD, "allowed_origins", "EMPTY - EVERY request from a browser is refused, "
                                     "Odoo cannot print")

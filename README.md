@@ -76,8 +76,8 @@ with the current versions of the modules.
 ## Security
 
 DmPOS only accepts requests from the Odoo addresses you allow (`allowed_origins`). The default list holds
-placeholders (`https://ExampleCompany.odoo.com`, `https://ExampleCompany-testing.odoo.com`): replace them with your own Odoo
-address in the app (tab *Odoo & Security*) or in `%APPDATA%\DmPOS\config.json`. Never open its port to the internet.
+placeholders (`https://<your-database>.odoo.com`, `https://<your-testing-database>.odoo.com`) that never match a real
+address, so every print request is refused until you replace them with your own Odoo address in the app (tab *Odoo & Security*) or in `%APPDATA%\DmPOS\config.json`. Never open its port to the internet.
 
 ## Run from source
 

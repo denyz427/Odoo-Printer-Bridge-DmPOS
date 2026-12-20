@@ -1291,8 +1291,9 @@ class App(tk.Tk):
         box.pack(fill="x", padx=10, pady=(10, 6))
         ttk.Label(box, style="Hint.TLabel", wraplength=740, justify="left", text=(
             "One or more addresses, separated by commas (,) or semicolons (;), for example:\n"
-            "https://ExampleCompany-testing.odoo.com, https://ExampleCompany.odoo.com\n"
-            "Copy it from the browser's address bar while Odoo is open.\n"
+            "https://<your-testing-database>.odoo.com, https://<your-database>.odoo.com\n"
+            "Replace <your-database> with your database's name, or copy the address from the browser's address bar "
+            "while Odoo is open.\n"
             "EMPTY = every print request is refused.")).grid(row=0, column=0, sticky="w", padx=8, pady=(0, 4))
         self.txt_origins = tk.Text(box, height=3, width=60, font=("Consolas", 10), wrap="word")
         self.txt_origins.insert("1.0", ", ".join(bridge.normalize_allowed_origins(cfg)))

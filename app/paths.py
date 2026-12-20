@@ -12,7 +12,7 @@ from pathlib import Path
 
 APP_NAME = "DmPOS - Odoo Printer Bridge"
 APP_TITLE = "denyz427's Odoo Printer Bridge"      # title of the app window
-APP_VERSION = "1.12.2"                         # also the version of DmPOS.exe and the installer (read by DmPOS.spec)
+APP_VERSION = "1.12.3"                         # also the version of DmPOS.exe and the installer (read by DmPOS.spec)
 FOLDER_DATA = "DmPOS"                        # never change: existing installs keep their data here
 
 

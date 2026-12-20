@@ -1,6 +1,6 @@
 # DmPOS User Guide
 
-DmPOS is a Windows app of ExampleCompany with **one job**:
+DmPOS is a Windows app with **one job**:
 connecting Odoo to printers. The same app is used on two kinds of PC:
 
 | PC | What DmPOS prints there | Guide sections |
@@ -19,7 +19,7 @@ Bridge.exe`). Its folders are named DmPOS (`C:\Program Files\DmPOS`,
 `%APPDATA%\DmPOS`), so this guide calls it DmPOS. In quotes of on-screen text,
 **…** stands for that app name.
 
-App version: 1.12.2
+App version: 1.12.3
 
 ---
 
@@ -46,16 +46,16 @@ What a PC that prints from Odoo needs:
 
 - Windows 10 or 11, 64-bit.
 - Only on a cashier PC with the TM-U220B: the **EPSON TM Virtual Port Driver**, with the printer on COM3 (already on the shop's cashier PC).
-- The installer file, for example `DmPOS-Setup-1.12.2.0.exe`, with its SHA-256 fingerprint (see 1a step 2): download both from the [Releases page](https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest).
+- The installer file, for example `DmPOS-Setup-1.12.3.0.exe`, with its SHA-256 fingerprint (see 1a step 2): download both from the [Releases page](https://github.com/denyz427/Odoo-Printer-Bridge-DmPOS/releases/latest).
 - **No Python needed.**
 
 ### 1a. Installing
 
-1. Copy `DmPOS-Setup-1.12.2.0.exe` to the PC (for example to the Desktop).
+1. Copy `DmPOS-Setup-1.12.3.0.exe` to the PC (for example to the Desktop).
 2. **Check that it is genuine** (recommended, 1 minute). Open Command Prompt and type
    (adjust the file location):
    ```
-   certutil -hashfile "%USERPROFILE%\Desktop\DmPOS-Setup-1.12.2.0.exe" SHA256
+   certutil -hashfile "%USERPROFILE%\Desktop\DmPOS-Setup-1.12.3.0.exe" SHA256
    ```
    The string of letters and digits shown must be **exactly the same** as the SHA-256 fingerprint
    written down when the installer was built. If it differs, the file is damaged or has been
@@ -112,8 +112,9 @@ has a button that takes you to where it is fixed. The recommended order:
    example the TM-U220B on the Epson virtual port) choose *COM port / serial / Bluetooth* and the
    **COM port**. Then **Save**.
 2. **Odoo address.** Tab **Odoo & Security → Odoo addresses allowed to print**.
-   The initial value on a new installation: `https://ExampleCompany-testing.odoo.com,
-   https://ExampleCompany.odoo.com`. Several addresses are separated by **commas (,)** or **semicolons
+   The initial value on a new installation holds two placeholders: `https://<your-testing-database>.odoo.com,
+   https://<your-database>.odoo.com`. Replace `<your-database>` with your database's name (or paste the address from the
+   browser's address bar while Odoo is open); until then every print request is refused. Several addresses are separated by **commas (,)** or **semicolons
    (;)**; the Odoo address this PC prints from (POS or back office) must be in the list. Press
    **Save**. As long as the list is empty, every print request is refused.
 3. **Certificate.** Tab **Odoo & Security → Create & install certificate**. Windows

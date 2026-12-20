@@ -4,7 +4,7 @@
 |---|---|
 | Name | **DmPOS - Odoo Printer Bridge** (window title "denyz427's Odoo Printer Bridge"); called DmPOS in this document |
 | What it is | A Windows desktop program, **not an Odoo module**. It is installed on every PC that prints from Odoo |
-| Version | 1.12.2 |
+| Version | 1.12.3 |
 | Source code | this repository |
 | Made with | Python 3.12 and Tkinter (window); PyInstaller 6.22.3 (program folder); Inno Setup 7, or 6.3 and newer (installer) |
 | Runs on | Windows 10 / 11, 64-bit. The engine and the tests also run on Linux and macOS, with fewer connection types |
@@ -69,7 +69,7 @@ Typical use (one PC may do everything):
 ## 2. Names, data folder and start-up
 
 ### 2.1 Names
-- `app/paths.py` is the only place for `APP_NAME = "DmPOS - Odoo Printer Bridge"`, `APP_TITLE = "denyz427's Odoo Printer Bridge"` (window title) and `APP_VERSION = "1.12.2"`.
+- `app/paths.py` is the only place for `APP_NAME = "DmPOS - Odoo Printer Bridge"`, `APP_TITLE = "denyz427's Odoo Printer Bridge"` (window title) and `APP_VERSION = "1.12.3"`.
 - `APP_NAME` appears in the window and every message, the log, error texts shown in Odoo, test pages, the names of Windows print jobs (e.g. "<APP_NAME> receipt", "<APP_NAME> <document number>"), the `.exe` details, the installed program name (`<APP_NAME>.exe`), the installer, Start Menu, Desktop and Settings → Apps. It must not contain `\ / : * ? " < > |` nor `{ } , %` (the package test stops the build).
 - **Names that never change** (changing them breaks PCs that are already installed): data folder name `DmPOS`; program folder `C:\Program Files\DmPOS`; build result `dist\DmPOS\DmPOS.exe`; installer `AppId` `{8F3C2A51-6B7D-4E0A-9C1F-3D5E7A9B2C41}` (written with a double `{{` at the start in the `.iss` file); mutex `DmPOS_Running_Mutex`; autostart value `DmPOS`; addresses `/dmpos/dotmatrix` and `/dmpos/laser`; JSON markers `dmpos_text` and `dmpos_dotmatrix`; user name `DmPOS` in IPP and LPR jobs.
 
@@ -170,13 +170,13 @@ Typical use (one PC may do everything):
 | `auto_cert` | `true` | file | Make and renew the certificate automatically |
 | `cert_renew_days_before` | `30` | file | Renew when this many days or fewer are left |
 | `cert_check_interval_hours` | `12` | file | How often the certificate is checked while running |
-| `allowed_origins` | `["https://ExampleCompany-testing.odoo.com", "https://ExampleCompany.odoo.com"]` | Odoo & Security | Odoo addresses allowed to print; empty = everything refused |
+| `allowed_origins` | `["https://<your-testing-database>.odoo.com", "https://<your-database>.odoo.com"]` (placeholders) | Odoo & Security | Odoo addresses allowed to print; empty or only placeholders = everything refused |
 | `allowed_clients` | `[]` | file | LAN mode only: IP addresses or networks allowed, e.g. `"192.168.1.20"`, `"192.168.1.0/24"`; empty = all PCs |
 | `require_origin` | `true` | file | Refuse requests that carry no `Origin` header |
 | `max_drawer_pulses_per_minute` | `6` | file | Limit of drawer openings per minute |
 | `delete_ca_key_after_cert` | `false` | file | Destroy `ca-key.pem` after a certificate is made (no automatic renewal afterwards) |
 | `odoo_autoupdate` | `false` | file | LAN mode: write a changed IP address into Odoo (section 5.2) |
-| `odoo_url`, `odoo_db`, `odoo_username`, `odoo_apikey`, `odoo_pos_config_ids` | `https://ExampleCompany.odoo.com`, empty, empty, empty, `[]` | file | Connection used by the IP update |
+| `odoo_url`, `odoo_db`, `odoo_username`, `odoo_apikey`, `odoo_pos_config_ids` | `https://<your-database>.odoo.com`, empty, empty, empty, `[]` | file | Connection used by the IP update |
 | `printer_open_retries`, `printer_open_retry_delay` | `3`, `1.5` | file | Tries to open the printer, seconds between tries |
 | `resume_check_interval_seconds` | `20` | file | Interval of the sleep / resume watchdog |
 | `server_restart_attempts` | `30` | file | How many times the server is rebuilt after an error |
@@ -261,8 +261,8 @@ Rows of the Checks panel, in this order:
 - If no list of COM ports can be read, the COM check does not guess and shows ✔. The Windows printer list used by this panel is kept for 60 s.
 
 ### 4.3 Tab Odoo & Security
-- **Odoo addresses allowed to print**: a text box. Several addresses are separated by commas or semicolons (spaces and new lines also work). Hints: the example `https://ExampleCompany-testing.odoo.com, https://ExampleCompany.odoo.com`, "Copy it from the browser's address bar while Odoo is open." and "EMPTY = every print request is refused." The hints stand above the box.
-  - Every address is reduced to `scheme://host[:port]` in lower case: a path such as `/odoo/pos` is dropped and `ExampleCompany.odoo.com` becomes `https://examplecompany.odoo.com`. Entries that are not web addresses are dropped with the warning "Ignored because they are not web addresses: …". After saving, the box shows the cleaned list.
+- **Odoo addresses allowed to print**: a text box. Several addresses are separated by commas or semicolons (spaces and new lines also work). Hints: the example `https://<your-testing-database>.odoo.com, https://<your-database>.odoo.com`, "Replace <your-database> with your database's name, or copy the address from the browser's address bar while Odoo is open." and "EMPTY = every print request is refused." The hints stand above the box.
+  - Every address is reduced to `scheme://host[:port]` in lower case: a path such as `/odoo/pos` is dropped and `<Your-Database>.odoo.com` becomes `https://<your-database>.odoo.com`. Entries that are not web addresses are dropped with the warning "Ignored because they are not web addresses: …". After saving, the box shows the cleaned list.
 - **Server bridge**:
   - **Mode**: `127.0.0.1` ("this PC only (recommended)") or `0.0.0.0` ("also from other PCs on the LAN");
   - **Port**: 1–65535, default 443. If it is changed, `:port` must be added in the POS field ePos Printer and in Odoo Settings → Sales → Document Letterhead → "DmPOS Address", e.g. `https://127.0.0.1:8443`;
@@ -403,7 +403,7 @@ Odoo Online pages use HTTPS, and a browser lets such a page call another address
 
 ### 5.5 Which printer gets a request
 After the checks, in this order:
-1. **Capability question**: a body of at most 512 bytes that is a JSON object with `"ask": "capabilities"`, on any address. Nothing is printed. Answer `{"success": true, "version": "1.12.2", "capabilities": {"logo_big": …, "logo_small": …, "laser": …}}`:
+1. **Capability question**: a body of at most 512 bytes that is a JSON object with `"ask": "capabilities"`, on any address. Nothing is printed. Answer `{"success": true, "version": "1.12.3", "capabilities": {"logo_big": …, "logo_small": …, "laser": …}}`:
    - `logo_big`: large printer active and able to print the logo (printer language ESC/P; IBM Proprinter with 9 pins; or through the Windows driver);
    - `logo_small`: small receipts active and the connection is not "through the Windows driver";
    - `laser`: laser printer active, printer chosen and usable on this PC (IPP, or Windows with PDFium and pywin32 present).
@@ -677,7 +677,7 @@ Needed once on one Windows 10 / 11 64-bit PC (not needed on the PCs that print):
 1. Runs `build.bat`; stops if it fails or `dist\DmPOS\DmPOS.exe` is missing.
 2. Optional code signing of `DmPOS.exe` (and later of the installer): only when one of these is set before starting: `DMPOS_SIGN_SHA1` (thumbprint of a certificate installed in Windows or on a USB token), or `DMPOS_SIGN_PFX` + `DMPOS_SIGN_PASS`. It uses `signtool` from the Windows SDK: `signtool sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 …`. Without them: "No code signing: <file>".
 3. Finds `ISCC.exe` in this order: the variable `ISCC`; Inno Setup 7 in Program Files, in the user's `AppData\Local\Programs` and in Program Files (x86); Inno Setup 6 in Program Files (x86) and in the user's `AppData\Local\Programs`; `where ISCC.exe`. Then it compiles `installer\DmPOS.iss`.
-4. Writes the SHA-256 of `installer_output\DmPOS-Setup-<version>.exe` (e.g. `DmPOS-Setup-1.12.2.0.exe`) into `<file>.sha256.txt` and shows it. The SHA-256 should be sent separately from the installer (e.g. by message), so each PC that prints can check the file before installing: `certutil -hashfile DmPOS-Setup-….exe SHA256`.
+4. Writes the SHA-256 of `installer_output\DmPOS-Setup-<version>.exe` (e.g. `DmPOS-Setup-1.12.3.0.exe`) into `<file>.sha256.txt` and shows it. The SHA-256 should be sent separately from the installer (e.g. by message), so each PC that prints can check the file before installing: `certutil -hashfile DmPOS-Setup-….exe SHA256`.
 
 ### 12.4 The installer (`installer\DmPOS.iss`)
 - Refuses to compile when `dist\DmPOS\DmPOS.exe` is missing. Version and name are read from `DmPOS.exe` (so they always match the app); the installed program is named `<APP_NAME>.exe`.
@@ -703,7 +703,7 @@ Needed once on one Windows 10 / 11 64-bit PC (not needed on the PCs that print):
 - **Installing**: check the SHA-256; run the installer ("Windows protected your PC" for an unsigned installer → **More info → Run anyway**; UAC → **Yes**); optionally a desktop shortcut; DmPOS opens at the end.
 - **First setup** — follow the Checks panel; the order the user guide recommends:
   1. **Printer**: tab Small Receipts — Connection type "COM port / serial / Bluetooth", COM port `COM3`, profile `TM-U220B` (a new install starts with "Windows printer (RAW)": choose the COM type, or **Search printers automatically…**); **Save**.
-  2. **Odoo address**: tab Odoo & Security — the shop's Odoo addresses (new installs start with `https://ExampleCompany-testing.odoo.com, https://ExampleCompany.odoo.com`); **Save**.
+  2. **Odoo address**: tab Odoo & Security — the shop's Odoo addresses (new installs start with the placeholders `https://<your-testing-database>.odoo.com, https://<your-database>.odoo.com`, which refuse everything until replaced; the Status tab and the health check report them as not filled in); **Save**.
   3. **Certificate**: **Create & install certificate** → "Security Warning" → **Yes**; close all Chrome / Edge windows and open them again.
   4. **Test print** in tab Small Receipts.
   5. **Test text mode**, then fill in **Characters per line** and **Characters per line (large size)**.

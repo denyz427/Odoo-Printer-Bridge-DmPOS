@@ -232,7 +232,9 @@ def test_14_several_address_odoo():
     # a hand-written config.json as one text is accepted too
     assert bridge.normalize_allowed_origins({"allowed_origins": "https://a.odoo.com;https://b.odoo.com"}) == \
         ["https://a.odoo.com", "https://b.odoo.com"]
-    assert bridge.DEFAULT_CONFIG["allowed_origins"] == ["https://ExampleCompany-testing.odoo.com", "https://ExampleCompany.odoo.com"]
+    assert bridge.DEFAULT_CONFIG["allowed_origins"] == ["https://<your-testing-database>.odoo.com", "https://<your-database>.odoo.com"]
+    assert all(bridge.is_placeholder_origin(o) for o in bridge.normalize_allowed_origins(bridge.DEFAULT_CONFIG))
+    assert not bridge.is_placeholder_origin("https://perusahaan.odoo.com")
     assert bridge.normalize_allowed_origins({"allowed_origins": " ; , "}) == [], "empty stays empty (everything refused)"
 
 

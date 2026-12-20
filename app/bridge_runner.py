@@ -379,8 +379,10 @@ def health(cfg: dict[str, Any], runner: "BridgeRunner | None" = None) -> list[tu
         items.append((False, "Old CA without constraints: if its key is stolen, it could be used to "
                              "fake any site (including banks) on this PC.", "replace_ca"))
     allowed = bridge.normalize_allowed_origins(cfg)
-    items.append((bool(allowed), "Odoo address filled in." if allowed
-                  else "Odoo address not filled in — EVERY print request is refused.", "odoo"))
+    real = [o for o in allowed if not bridge.is_placeholder_origin(o)]
+    items.append((bool(real), "Odoo address filled in." if real
+                  else "Odoo address not filled in (empty or only <your-database> placeholders) — EVERY print "
+                       "request is refused.", "odoo"))
     # Deliberately no Allow button: one click on Yes could let a foreign site print and open the cash drawer.
     for origin in sorted(bridge.Handler.rejected_origins - set(allowed)):
         items.append((False, f"Refused: print request from {origin}. If this is your shop's Odoo, type or paste "
